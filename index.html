@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4a2630">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="玫瑰金美術館">
+<meta name="format-detection" content="telephone=no">
+<title>玫瑰金美術館（全都是贗品）</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; background: #4a2630; }
+  body {
+    position: fixed; inset: 0;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    color: #6b4a3a;
+  }
+  #wrap { position: fixed; top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left); right: env(safe-area-inset-right); overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 540px; height: 960px; transform-origin: center center; }
+  .scr { position: absolute; left: 0; top: 0; width: 540px; height: 960px; display: none; }
+  .scr.on { display: block; }
+  .abs { position: absolute; }
+  .bgfill { position: absolute; left: -900px; right: -900px; top: -900px; bottom: -900px; }
+  .wallM { background-color: #4a2630; background-image: radial-gradient(circle, #57303b 2.2px, transparent 2.8px); background-size: 26px 26px; }
+  .wallN { background: #1d1a28; background-image: radial-gradient(circle, #262236 2.2px, transparent 2.8px); background-size: 26px 26px; }
+  .wallC { background-color: #fdf3e7; background-image: radial-gradient(circle, #f1dcc6 2px, transparent 2.6px); background-size: 22px 22px; }
+  .floorW { position: absolute; left: -900px; right: -900px; bottom: -900px; background: #3a2420;
+    background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 3px, transparent 3px 90px); border-top: 10px solid #2b1a17; }
+  .pbtn { position: absolute; border: 0; border-radius: 999px; font: 900 24px/1 inherit; font-family: inherit; color: #fff; cursor: pointer;
+    background: var(--c); box-shadow: 0 7px 0 var(--s); padding: 0; letter-spacing: 2px; }
+  .pbtn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--s); }
+  .pbtn.dis { opacity: .45; pointer-events: none; }
+  .ibtn { position: absolute; width: 50px; height: 50px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: transparent; }
+  .ibtn:active { transform: scale(.92); }
+  .card { position: absolute; background: #fffaf3; border: 3px solid #ecd9c4; border-radius: 26px; box-shadow: 0 8px 0 #ecd9c4; box-sizing: border-box; }
+  .gframe { position: absolute; box-sizing: border-box; padding: 9px; border-radius: 4px;
+    background: linear-gradient(135deg, #f6dc97 0%, #c9973f 35%, #f2d283 55%, #b48233 80%, #e9c77a 100%);
+    box-shadow: 0 10px 18px rgba(0,0,0,.35), inset 0 0 0 2px #8e6526; }
+  .gframe > .in { width: 100%; height: 100%; box-shadow: inset 0 0 0 2px rgba(60,35,20,.55); background: #fbf8f1; position: relative; overflow: hidden; }
+  .gframe img { display: block; width: 100%; height: 100%; }
+  .ver { position: absolute; left: 0; width: 540px; top: 940px; text-align: center; font-size: 11px; color: rgba(255,240,230,.45); }
+  /* 首頁畫作輸送帶 */
+  .mrow { position: absolute; left: -1200px; height: 170px; }
+  .mtrack { display: flex; width: max-content; animation: mleft 140s linear infinite; will-change: transform; }
+  .mtrack.r { animation-name: mright; }
+  @keyframes mleft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes mright { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+  .mitem { position: relative; margin-right: 34px; height: 170px; }
+  .mitem .gframe { position: relative; margin-top: 22px; }
+  .lamp { position: absolute; left: 50%; top: 0; width: 46px; height: 9px; margin-left: -23px; border-radius: 5px; background: #c9973f; }
+  .lamp::after { content: ''; position: absolute; left: -20px; right: -20px; top: 8px; height: 50px; background: radial-gradient(ellipse at top, rgba(255,232,170,.35), transparent 70%); }
+  .plaque { position: absolute; box-sizing: border-box; padding: 8px; border-radius: 26px;
+    background: linear-gradient(135deg, #f6d4c5, #c98a7a 45%, #f4d3c4 60%, #b9776a); box-shadow: 0 9px 0 #8f5248, 0 14px 22px rgba(0,0,0,.3); }
+  .plaque > div { width: 100%; height: 100%; border-radius: 19px; background: #fffaf3; position: relative; box-sizing: border-box; }
+  /* 動畫 */
+  .bob { animation: bob 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .run { animation: run .28s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+  @keyframes run { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(3deg); } }
+  .ft1 { animation: ft .28s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .ft2 { animation: ft .28s ease-in-out infinite reverse; transform-box: fill-box; transform-origin: center; }
+  @keyframes ft { 0%,100% { transform: translate(-5px,0); } 50% { transform: translate(5px,-5px); } }
+  .twk { animation: twk 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes twk { 0%,100% { transform: scale(.5); opacity: .3; } 50% { transform: scale(1.15); opacity: 1; } }
+  .shake { animation: shake .3s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes shake { 0%,100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-3px) rotate(-1deg); } 75% { transform: translateX(3px) rotate(1deg); } }
+  .float { animation: float 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+  .wave { animation: wave .6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0% 100%; }
+  @keyframes wave { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+  .popin { animation: popin .35s cubic-bezier(.3,1.6,.5,1) both; transform-box: fill-box; transform-origin: center; }
+  @keyframes popin { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .walkin { animation: walkin 1.5s ease-out both; }
+  @keyframes walkin { from { transform: translateX(560px); } to { transform: translateX(0); } }
+  .fadein { animation: fadein .5s ease both; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .pulse { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 10px 18px rgba(0,0,0,.35), inset 0 0 0 2px #8e6526, 0 0 0 0 rgba(255,214,150,.0); } 50% { box-shadow: 0 10px 18px rgba(0,0,0,.35), inset 0 0 0 2px #8e6526, 0 0 0 9px rgba(255,214,150,.55); } }
+  .flipbox { position: absolute; perspective: 700px; cursor: pointer; }
+  .flipin { position: relative; width: 100%; height: 100%; transition: transform .55s cubic-bezier(.4,.2,.2,1); transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+  .flipbox.fl .flipin { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.back { transform: rotateY(180deg); }
+  .ftag { position: absolute; right: 3px; bottom: 3px; background: rgba(255,250,243,.92); color: #6b4a3a; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 6px; }
+  /* 捲動區 */
+  .scroll { position: absolute; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .plate { position: absolute; box-sizing: border-box; background: #f6ead2; border: 2px solid #c9a25a; border-radius: 7px; text-align: center; color: #5a3a2a; font-weight: 900; }
+  /* 對話泡泡 */
+  .bubble { position: absolute; background: #fffaf3; border: 3px solid #ecd9c4; border-radius: 18px; padding: 8px 12px; font-size: 16px; font-weight: 900; color: #6b4a3a; text-align: center; box-sizing: border-box; }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; margin-left: -9px; border: 9px solid transparent; border-top-color: #ecd9c4; border-bottom: 0; }
+  .bpop { animation: bpop .4s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes bpop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  /* 視窗 */
+  .modal { position: absolute; left: -900px; right: -900px; top: -900px; bottom: -900px; background: rgba(40, 20, 24, .62); z-index: 30; }
+  .mbox { position: absolute; z-index: 31; }
+  .toastL { position: absolute; left: 0; top: 0; width: 540px; height: 960px; pointer-events: none; z-index: 60; }
+  .toast { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #fffaf3; border: 3px solid var(--c); border-radius: 26px; padding: 10px 22px; font-size: 19px; font-weight: 900; color: #6b4a3a; box-shadow: 0 6px 0 rgba(0,0,0,.18); transition: opacity .3s; }
+  /* 作畫 */
+  #cv { position: absolute; touch-action: none; background: #fbf8f1; box-shadow: 0 6px 0 #d9c3a8, 0 0 0 3px #e7d5bd; }
+  #peekImg { position: absolute; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  .sw { position: absolute; width: 50px; height: 50px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 -5px 0 rgba(0,0,0,.18); transition: transform .1s; }
+  .sw.sel { transform: translateY(-6px) scale(1.08); box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), 0 0 0 4px #fffaf3, 0 0 0 7px #e0846c; }
+  .tool { position: absolute; width: 62px; height: 62px; border-radius: 18px; border: 0; padding: 0; background: #f6ead9; box-shadow: 0 5px 0 #dcc8b3; cursor: pointer; }
+  .tool.sel { background: #ffe1d4; box-shadow: 0 5px 0 #e0a08c, 0 0 0 3px #e0846c; }
+  .tool:active { transform: translateY(4px); box-shadow: 0 1px 0 #dcc8b3; }
+  .tool svg { width: 62px; height: 62px; display: block; }
+  /* 轉向、填名字 */
+  #rotate { display: none; position: fixed; inset: 0; z-index: 90; background: #4a2630; color: #fde8dc; font-weight: 900; font-size: 20px; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  #rotate svg { width: 90px; height: 90px; animation: tilt 1.6s ease-in-out infinite; }
+  @keyframes tilt { 0%,30% { transform: rotate(-90deg); } 60%,100% { transform: rotate(0deg); } }
+  @media (orientation: landscape) and (max-height: 520px) { #rotate { display: flex; } }
+  #nameBox { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(74, 52, 40, .55); align-items: center; justify-content: center; }
+  #nameBox.show { display: flex; }
+  #nameBox .panel { width: 300px; background: #fffaf3; border: 3px solid #ecd9c4; border-radius: 26px; box-shadow: 0 8px 0 #ecd9c4; padding: 22px 22px 20px; text-align: center; color: #6b4a3a; }
+  #nameBox .t { font-size: 20px; font-weight: 900; margin-bottom: 14px; }
+  #nameBox input { width: 100%; box-sizing: border-box; font-size: 20px; font-weight: 800; text-align: center; padding: 10px 12px; border: 3px solid #ecd9c4; border-radius: 16px; outline: none; color: #6b4a3a; background: #fff; font-family: inherit; -webkit-user-select: text; user-select: text; }
+  #nameBox input:focus { border-color: #e7a99c; }
+  #nameBox .row { display: flex; gap: 12px; margin-top: 18px; }
+  #nameBox button { flex: 1; font-size: 18px; font-weight: 900; border: 0; border-radius: 999px; padding: 11px 0; font-family: inherit; cursor: pointer; }
+  #nameCancel { background: #f1e4d6; color: #a08572; box-shadow: 0 5px 0 #dcc8b3; }
+  #nameOk { background: #e0846c; color: #fff; box-shadow: 0 5px 0 #b9604a; }
+  #nameBox button:active { transform: translateY(4px); box-shadow: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="scr" id="home"></div>
+  <div class="scr" id="story"></div>
+  <div class="scr" id="gallery"></div>
+  <div class="scr" id="play"></div>
+  <div class="scr" id="certs"></div>
+  <div id="pop"></div>
+  <div class="toastL" id="toastL"></div>
+</div></div>
+
+<div id="rotate">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect x="28" y="8" width="44" height="84" rx="9" fill="none" stroke="#e8b4a8" stroke-width="6"/>
+    <rect x="42" y="16" width="16" height="4" rx="2" fill="#e8b4a8"/>
+    <circle cx="50" cy="82" r="4" fill="#e8b4a8"/>
+  </svg>
+  <div>請把手機轉成直向來玩</div>
+</div>
+<div id="nameBox">
+  <div class="panel">
+    <div class="t">證書上的名字</div>
+    <input id="nameInput" maxlength="10" autocomplete="off" enterkeyhint="done">
+    <div class="row">
+      <button id="nameCancel" type="button">取消</button>
+      <button id="nameOk" type="button">確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const VERSION = '版本 2026.12.14 16:52';
+const DEMO = false;
+
+/* ========== 名畫資料（簡化＋可愛化，全部是公有領域作品） ==========
+   o: 'L' 橫 320x240、'P' 直 240x320、'S' 方 280x280 */
+const ART = (() => {
+const INK = '#4b4566';
+const R = (x, y, w, h, f, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${ex}/>`;
+const C = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const E = (x, y, rx, ry, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${ex}/>`;
+const P = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const S = (d, c, w, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const G = (t, inner) => `<g transform="${t}">${inner}</g>`;
+// 可愛臉：兩顆實心眼、腮紅、U 形微笑
+function fc(x, y, s = 1, o = {}) {
+  const eye = o.eye || INK, line = o.line || eye, bl = o.blush || '#f7a9a0';
+  let r = '';
+  if (o.closed) r += S(`M${x - 6.5 * s} ${y}q${1.5 * s} ${-1.6 * s} ${3 * s} 0M${x + 3.5 * s} ${y}q${1.5 * s} ${-1.6 * s} ${3 * s} 0`, line, 1.1 * s);
+  else r += C(x - 5 * s, y, 1.6 * s, eye) + C(x + 5 * s, y, 1.6 * s, eye);
+  if (!o.noBlush) r += E(x - 8.5 * s, y + 3.4 * s, 2.4 * s, 1.5 * s, bl) + E(x + 8.5 * s, y + 3.4 * s, 2.4 * s, 1.5 * s, bl);
+  if (o.o) r += E(x, y + 5 * s, 1.8 * s, 2.6 * s, line);
+  else if (!o.noMouth) r += S(`M${x - 2.4 * s} ${y + 3.2 * s}q${2.4 * s} ${2.2 * s} ${4.8 * s} 0`, line, 1.1 * s);
+  return r;
+}
+const starPts = (cx, cy, n, r1, r2, rot = -90) => {
+  const p = [];
+  for (let k = 0; k < n * 2; k++) { const r = k % 2 ? r2 : r1, a = (rot + k * 180 / n) * Math.PI / 180; p.push((cx + Math.cos(a) * r).toFixed(1) + ',' + (cy + Math.sin(a) * r).toFixed(1)); }
+  return p.join(' ');
+};
+const SP = (cx, cy, n, r1, r2, f, rot) => `<polygon points="${starPts(cx, cy, n, r1, r2, rot)}" fill="${f}"/>`;
+
+const L = [];
+const add = (n, en, a, y, o, svg) => L.push({ n, en, a, y, o, svg });
+
+/* 1 黑色方塊 */
+add('黑色方塊', 'Black Square', '卡濟米爾・馬列維奇', '1915', 'S',
+  R(0, 0, 280, 280, '#efe6d6') + R(52, 52, 176, 176, '#1f1d22') + fc(140, 146, 2.6, { eye: '#efe6d6', blush: '#6b3f4a' }));
+
+/* 2 紅藍黃的構成 */
+add('紅藍黃的構成', 'Composition with Red Blue and Yellow', '皮特・蒙德里安', '1930', 'S',
+  R(0, 0, 280, 280, '#f4f1ea') + R(95, 0, 185, 185, '#d8312b') + R(0, 195, 85, 85, '#2a4fa0') + R(255, 245, 25, 35, '#f2c12e') +
+  R(85, 0, 10, 280, '#1d1d1f') + R(0, 185, 280, 10, '#1d1d1f') + R(0, 85, 85, 10, '#1d1d1f') + R(245, 195, 10, 85, '#1d1d1f') + R(255, 235, 25, 10, '#1d1d1f') +
+  fc(188, 96, 3, { eye: '#fff4ee', blush: '#f08a7a' }));
+
+/* 3 蒙娜麗莎 */
+add('蒙娜麗莎', 'Mona Lisa', '李奧納多・達文西', '約1503–1519', 'P',
+  R(0, 0, 240, 320, '#a7b27f') + P('M0 0H240V70Q180 52 120 64Q60 50 0 70Z', '#cdd3a2') +
+  P('M0 120Q40 92 72 112Q104 84 136 104Q176 76 240 104V240H0Z', '#7c8b5e') +
+  S('M200 214Q210 170 184 148Q166 128 192 104', '#d2b27a', 6) + S('M36 206Q26 172 50 150', '#d2b27a', 5) +
+  P('M66 214Q52 112 120 90Q188 112 174 214Q150 194 120 196Q90 194 66 214Z', '#3a2a1c') +
+  P('M22 320Q32 226 84 206H156Q208 226 218 320Z', '#3b3125') +
+  P('M38 320Q44 268 72 250L98 300Q72 306 62 320Z', '#8a6a34') + P('M202 320Q196 268 168 250L142 300Q168 306 178 320Z', '#8a6a34') +
+  P('M96 180H144L156 222Q120 238 84 222Z', '#e8c18a') +
+  E(120, 146, 32, 40, '#edc992') +
+  P('M86 134Q90 104 120 104Q150 104 154 134Q140 114 120 116Q100 114 86 134Z', '#3a2a1c') +
+  S('M89 128Q84 172 78 210', '#3a2a1c', 9) + S('M151 128Q156 172 162 210', '#3a2a1c', 9) +
+  E(116, 292, 40, 15, '#edc992') + E(142, 286, 20, 11, '#e2b47c') + fc(120, 150, 2.1));
+
+/* 4 星夜 */
+(() => {
+  let s = R(0, 0, 320, 240, '#284a8e') +
+    S('M-10 96Q60 52 130 86Q200 120 270 74Q300 56 330 64', '#7896dc', 16) +
+    S('M70 70Q104 40 132 62Q150 80 122 92Q100 96 104 78', '#b2c6f0', 7) +
+    S('M150 150Q200 130 250 140', '#4f72c2', 10) + S('M20 130Q60 118 100 128', '#4f72c2', 8);
+  [[40, 40], [105, 26], [170, 46], [238, 108], [140, 120], [205, 22]].forEach(([x, y]) => s += C(x, y, 15, '#f1e7a6') + C(x, y, 8, '#f5cd3d'));
+  s += C(284, 44, 28, '#f1e7a6') + C(284, 44, 19, '#f5cd3d') + fc(284, 46, 1.4);
+  s += P('M0 168Q70 140 150 160Q230 140 320 156V240H0Z', '#2d5679') + P('M0 198Q100 182 200 194Q260 188 320 198V240H0Z', '#1f4060');
+  [[124, 188], [148, 192], [172, 186], [222, 190], [246, 186], [270, 192]].forEach(([x, y]) =>
+    s += P(`M${x - 2} ${y}L${x + 9} ${y - 9}L${x + 20} ${y}Z`, '#24406a') + R(x, y, 18, 14, '#3b5f8f') + R(x + 6, y + 4, 5, 5, '#f5cd3d'));
+  s += P('M194 196L200 150L206 196Z', '#24406a') + R(192, 190, 16, 16, '#3b5f8f');
+  s += P('M44 240Q22 176 48 104Q56 72 62 38Q72 96 86 152Q98 204 84 240Z', '#1d3326') + S('M60 70Q54 130 64 220', '#2f4e3a', 4);
+  add('星夜', 'The Starry Night', '文森・梵谷', '1889', 'L', s);
+})();
+
+/* 5 吶喊 */
+add('吶喊', 'The Scream', '愛德華・孟克', '1893', 'P',
+  R(0, 0, 240, 320, '#e7713a') + S('M-10 40Q60 20 120 44Q180 66 250 36', '#f3a53b', 14) +
+  S('M-10 86Q70 66 140 88Q200 104 250 80', '#d84a35', 12) + S('M-10 118Q60 104 120 120', '#f3c04a', 8) +
+  P('M0 128Q70 118 140 140Q200 160 240 150V240H0Z', '#355b88') + S('M30 156Q70 146 110 164', '#6b8bb4', 6) +
+  P('M0 126Q34 124 52 152Q60 182 28 204L0 212Z', '#5c6b3a') +
+  P('M0 320H240V236L22 138L0 146Z', '#b5784a') + S('M240 226L16 128', '#6b3f26', 5) + S('M240 252L8 152', '#6b3f26', 3) +
+  R(40, 116, 7, 22, '#2b2a33', 'rx="3"') + R(54, 120, 7, 20, '#2b2a33', 'rx="3"') +
+  P('M70 320Q58 262 92 232Q118 216 142 234Q172 268 164 320Z', '#3a4252') +
+  E(118, 188, 30, 40, '#e9ddae') + E(86, 198, 9, 19, '#e9ddae') + E(150, 198, 9, 19, '#e9ddae') +
+  E(107, 180, 3, 4.5, INK) + E(129, 180, 3, 4.5, INK) + E(118, 206, 5.5, 9, INK) +
+  E(99, 192, 4, 2.4, '#f7a9a0') + E(137, 192, 4, 2.4, '#f7a9a0'));
+
+/* 6 向日葵 */
+(() => {
+  let s = R(0, 0, 240, 320, '#f2d36a') + R(0, 236, 240, 84, '#e6a940') + S('M0 236H240', '#c98a2c', 3);
+  s += S('M120 214L120 120M110 214L72 92M130 214L170 86M104 214L60 160M136 214L178 160M120 214L118 56', '#6a8a3a', 4);
+  s += E(90, 196, 16, 7, '#7d9a3e', 'transform="rotate(-30 90 196)"') + E(152, 192, 16, 7, '#7d9a3e', 'transform="rotate(30 152 192)"');
+  const sf = (x, y, r, face) => SP(x, y, 12, r, r * .72, '#f09a27') + C(x, y, r * .55, '#8a5522') + (face ? fc(x, y + 1, r / 13, { eye: '#f2d36a', blush: '#c0703a' }) : '');
+  s += sf(118, 56, 22) + sf(72, 92, 26, 1) + sf(170, 86, 26) + sf(60, 160, 24) + sf(178, 160, 26, 1) + sf(120, 120, 30, 1) + sf(122, 186, 22);
+  s += P('M78 302Q64 252 84 214H156Q176 252 162 302Z', '#efbd45') + S('M72 240H168', '#3a6bb0', 4) + fc(120, 268, 2);
+  add('向日葵', 'Sunflowers', '文森・梵谷', '1888', 'P', s);
+})();
+
+/* 7 神奈川沖浪裏 */
+(() => {
+  let s = R(0, 0, 320, 240, '#ede0bf') + P('M0 190Q80 176 160 186Q240 176 320 184V240H0Z', '#2e5a92') +
+    P('M206 186L246 146L286 186Z', '#3d5a80') + P('M237 155L246 146L255 155L250 160L246 155L242 160Z', '#f6f1e4') +
+    fc(246, 172, 1.1, { eye: '#f6f1e4', blush: '#7a8fb4' }) +
+    P('M196 240Q216 196 246 200Q262 204 272 192Q292 196 320 214V240Z', '#2e5a92') +
+    P('M0 240V130Q10 50 96 30Q160 20 196 62Q170 48 150 62Q136 80 160 96Q124 100 112 146Q104 196 150 240Z', '#1f3f73') +
+    P('M0 240V160Q20 92 80 70Q60 110 66 160Q72 200 100 240Z', '#5f88b8');
+  [[96, 32], [116, 28], [136, 30], [156, 38], [172, 46], [186, 56], [152, 62], [146, 78], [158, 92], [232, 198], [256, 198], [276, 196]].forEach(([x, y]) => s += C(x, y, 6.5, '#f6f1e4'));
+  s += P('M4 214Q80 198 154 210Q80 226 4 214Z', '#e8c98f') + P('M168 178Q220 166 268 178Q220 190 168 178Z', '#e8c98f');
+  add('神奈川沖浪裏', 'The Great Wave off Kanagawa', '葛飾北齋', '約1831', 'L', s);
+})();
+
+/* 8 戴珍珠耳環的少女 */
+add('戴珍珠耳環的少女', 'Girl with a Pearl Earring', '約翰尼斯・維梅爾', '約1665', 'P',
+  R(0, 0, 240, 320, '#1d1b19') +
+  P('M34 320Q44 240 98 220L168 224Q214 248 222 320Z', '#a8793a') +
+  P('M108 196H146L150 226Q128 234 104 226Z', '#e9c89c') +
+  P('M96 222Q130 242 166 226L162 240Q130 254 100 238Z', '#f1eee4') +
+  P('M160 96Q212 116 204 182Q198 214 178 222Q186 164 156 120Z', '#e8c35b') +
+  E(126, 160, 46, 54, '#f0d4a8') +
+  P('M76 152Q68 84 128 76Q186 78 178 138Q150 112 112 122Q90 128 76 152Z', '#3a63a8') +
+  S('M84 128Q126 100 172 118', '#6d93d4', 8) +
+  C(168, 204, 8, '#dfe2e8') + C(166, 201, 3, '#ffffff') + fc(124, 168, 2.4));
+
+/* 9 麥田群鴉：烏雲密布的天空、三條通往不同方向的路、黑色烏鴉 */
+(() => {
+  let s = R(0, 0, 320, 132, '#14204a') + S('M-10 26Q60 6 130 30Q200 52 330 16', '#24387a', 14) +
+    S('M-10 66Q80 48 160 70Q240 86 330 58', '#2c4590', 10) + S('M20 102Q100 86 180 104Q250 114 330 96', '#1c2c66', 10) +
+    C(70, 40, 13, '#2c4590') + C(252, 46, 11, '#24387a') + S('M60 40Q70 30 82 40', '#3a56a8', 4) + S('M240 46Q252 36 262 48', '#3a56a8', 4);
+  s += R(0, 120, 320, 120, '#e5b22c') + P('M0 120Q160 106 320 120V134Q160 124 0 136Z', '#d18a26');
+  for (let i = 0; i < 22; i++) { const x = 6 + (i * 53) % 310, y = 140 + (i * 37) % 96; s += S(`M${x} ${y}l6 -11`, '#f2cd5a', 4); }
+  // 往左、往右、往前的三條路
+  s += P('M0 170Q70 150 148 130L154 140Q80 168 0 204Z', '#3f7a32') + S('M0 186Q76 156 150 136', '#2f5c26', 3) +
+    P('M320 162Q250 146 172 130L168 140Q244 162 320 196Z', '#3f7a32') + S('M320 180Q248 152 170 136', '#2f5c26', 3) +
+    P('M112 240Q148 180 156 124H168Q188 186 236 240Z', '#b5502e') + S('M146 240Q156 180 160 128M190 240Q172 180 164 128', '#8a3a20', 3);
+  [[40, 54, 1.5], [90, 30, 1.2], [140, 70, 1.7], [190, 40, 1.3], [236, 76, 1.6], [280, 30, 1.1], [300, 96, 1.3], [60, 100, 1.2], [118, 112, 1], [210, 108, 1.1], [30, 150, .9], [260, 150, 1]].forEach(([x, y, k]) =>
+    s += S(`M${x} ${y}q${8 * k} ${-9 * k} ${16 * k} 0q${8 * k} ${-9 * k} ${16 * k} 0`, '#0e0e10', 4.5));
+  add('麥田群鴉', 'Wheatfield with Crows', '文森・梵谷', '1890', 'L', s);
+})();
+
+/* 10 凱風快晴（赤富士） */
+(() => {
+  let s = R(0, 0, 320, 240, '#d6e6ee') + P('M0 0H320V44Q240 56 160 46Q80 56 0 44Z', '#3b67a1');
+  [[20, 66], [60, 74], [100, 64], [210, 70], [250, 62], [290, 74], [40, 100], [80, 108], [240, 104], [284, 112], [10, 130], [300, 140]].forEach(([x, y]) => s += E(x, y, 18, 5, '#f7f8f6'));
+  s += P('M10 240Q110 130 146 70H178Q214 130 320 240Z', '#b8452c') + P('M178 70Q214 130 320 240H250Q214 160 178 70Z', '#9a3322') +
+    P('M146 70H178L192 96L184 90L178 104L170 92L162 106L156 92L144 98Z', '#f4f1ea') +
+    fc(160, 168, 2.6, { eye: '#f4e6d6', blush: '#e0866a' }) +
+    P('M0 240V214Q40 200 80 212Q120 198 160 214Q200 200 240 212Q280 200 320 214V240Z', '#2f5b3a');
+  add('凱風快晴', 'Fine Wind, Clear Morning', '葛飾北齋', '約1831', 'L', s);
+})();
+
+/* 11 印象・日出 */
+(() => {
+  let s = R(0, 0, 320, 240, '#8ea4b6') + P('M0 0H320V90Q240 70 160 86Q80 70 0 92Z', '#b9c0c2') +
+    S('M60 90V40M70 92V50M250 86V30M262 88V44M280 90V60', '#7a8fa2', 3) + C(196, 92, 15, '#f07a2b') + fc(196, 93, 1.2, { blush: '#f8b08a' });
+  [[186, 122, 212], [180, 138, 214], [188, 154, 206], [192, 170, 202], [194, 186, 200]].forEach(([a, y, b]) => s += S(`M${a} ${y}H${b}`, '#f07a2b', 5));
+  [[20, 130, 90], [120, 150, 160], [230, 140, 300], [40, 180, 110], [240, 200, 310]].forEach(([a, y, b]) => s += S(`M${a} ${y}H${b}`, '#a9bccb', 4));
+  [[40, 220, 150], [170, 226, 300]].forEach(([a, y, b]) => s += S(`M${a} ${y}H${b}`, '#6f879c', 5));
+  s += P('M70 202Q110 194 150 202Q110 214 70 202Z', '#33404d') + R(104, 184, 6, 16, '#33404d', 'rx="3"') +
+    P('M24 160Q50 154 76 160Q50 168 24 160Z', '#4b5a68') + P('M226 170Q252 164 278 170Q252 178 226 170Z', '#4b5a68');
+  add('印象・日出', 'Impression, Sunrise', '克勞德・莫內', '1872', 'L', s);
+})();
+
+/* 12 睡蓮 */
+(() => {
+  let s = R(0, 0, 320, 240, '#4f7d8a');
+  [[30, '#7fa7a2'], [90, '#8a86b5'], [150, '#7fa7a2'], [220, '#a7c9b9'], [280, '#8a86b5']].forEach(([x, c]) => s += S(`M${x} 0Q${x + 10} 120 ${x - 6} 240`, c, 10));
+  [[60, 70, 34, 12, '#6aa25a'], [180, 50, 40, 13, '#83b867'], [270, 90, 36, 12, '#6aa25a'], [110, 140, 46, 15, '#83b867'], [234, 170, 44, 14, '#6aa25a'], [60, 204, 40, 13, '#9ccf7a'], [170, 214, 30, 10, '#83b867']].forEach(a => s += E(...a));
+  const lily = (x, y, k) => E(x - 7 * k, y, 7 * k, 4 * k, '#f3a7c0') + E(x + 7 * k, y, 7 * k, 4 * k, '#f3a7c0') + E(x, y - 4 * k, 5 * k, 8 * k, '#f8c8d8') + C(x, y, 3.2 * k, '#f6d65a');
+  s += lily(110, 134, 1.6) + lily(240, 162, 1.3) + lily(64, 64, 1.1) + lily(186, 44, 1.2) + fc(110, 146, 1.1);
+  add('睡蓮', 'Water Lilies', '克勞德・莫內', '1906', 'L', s);
+})();
+
+/* 13 撐陽傘的女人 */
+add('撐陽傘的女人', 'Woman with a Parasol', '克勞德・莫內', '1875', 'P',
+  R(0, 0, 240, 320, '#9cc4e4') + E(60, 60, 60, 26, '#eef4f8') + E(190, 150, 60, 24, '#eef4f8') + E(40, 190, 40, 14, '#d8e6f0') +
+  P('M0 246Q120 214 240 240V320H0Z', '#8bbf6a') + S('M100 280l8 -12M200 290l6 -14M210 260l8 -12M170 300l6 -12', '#6fa24a', 4) +
+  E(130, 302, 44, 8, '#6fa24a') +
+  P('M96 302Q92 222 110 170H140Q156 222 162 302Z', '#f1f2ee') + P('M140 170Q156 222 162 302H148Q148 232 136 174Z', '#b9cbe0') +
+  C(124, 150, 15, '#f0d2b0') + P('M108 146Q110 130 126 130Q142 132 140 146Q130 138 124 140Q114 138 108 146Z', '#e8d8b0') +
+  S('M118 160Q150 168 174 148', '#eef4f8', 6) + fc(124, 153, 1.15) +
+  S('M136 176L158 80', '#6b5a46', 3) +
+  P('M96 98Q140 36 220 68Q214 88 200 96Q180 82 160 90Q140 80 120 98Q108 92 96 98Z', '#5f8a6a') +
+  S('M100 96Q150 76 214 80', '#88ad8c', 4) +
+  E(44, 300, 18, 4, '#6fa24a') + P('M30 298Q30 268 38 254H52Q58 268 58 298Z', '#e8ece6') + C(45, 246, 8, '#f0d2b0') + P('M36 242Q38 232 46 232Q54 232 54 242Z', '#e8d8b0'));
+
+/* 14 美國哥德式 */
+add('美國哥德式', 'American Gothic', '格蘭特・伍德', '1930', 'P',
+  R(0, 0, 240, 320, '#dbe6e6') + C(26, 96, 32, '#6e9a5a') + C(220, 86, 34, '#6e9a5a') +
+  R(0, 120, 40, 70, '#b5523c') + P('M-4 124L20 100L44 124Z', '#8a3a2a') +
+  R(70, 46, 110, 130, '#efece2') + P('M60 64L125 12L190 64Z', '#9b9a94') +
+  P('M108 116V84Q125 54 142 84V116Z', '#3d3d45') + S('M108 116V84Q125 54 142 84V116Z', '#f2f0ea', 3) +
+  R(60, 180, 20, 28, '#efd0aa') +
+  P('M10 320Q18 210 60 196H82Q118 200 126 232Q130 280 126 320Z', '#3d2f28') +
+  P('M50 198Q70 214 94 200L90 236Q70 244 54 236Z', '#f2efe6') + C(72, 226, 5, '#d9b98a') +
+  E(70, 160, 28, 36, '#efd0aa') + P('M42 150Q44 120 70 120Q96 120 98 150Q86 134 70 136Q54 134 42 150Z', '#c98a4a') +
+  fc(70, 164, 1.9) +
+  R(164, 168, 28, 34, '#efd0aa') +
+  P('M112 320Q116 214 160 196H196Q236 214 240 320Z', '#23232a') +
+  P('M162 196H192L186 240L176 262L166 240Z', '#f1efe8') +
+  E(178, 142, 30, 40, '#efd0aa') + P('M150 130Q154 100 178 100Q202 100 206 130Q196 116 178 116Q160 116 150 130Z', '#d9b48a') +
+  C(168, 144, 7, 'none', `stroke="${INK}" stroke-width="2"`) + C(188, 144, 7, 'none', `stroke="${INK}" stroke-width="2"`) +
+  fc(178, 144, 2) +
+  S('M146 320V176', '#7b7b7b', 5) + S('M132 176V140M146 176V136M160 176V140M132 176H160', '#7b7b7b', 4) + C(146, 244, 10, '#efd0aa'));
+
+/* 15 惠斯勒的母親 */
+(() => {
+  let s = R(0, 0, 320, 240, '#8e8f87') + R(0, 190, 320, 50, '#6b6a62') + R(0, 0, 70, 240, '#2b2a28');
+  [[16, 30], [40, 70], [20, 120], [48, 160], [26, 210], [52, 20]].forEach(([x, y]) => s += C(x, y, 4, '#c9c2b0'));
+  s += R(108, 38, 84, 64, '#1d1c1b') + R(115, 45, 70, 50, '#f2efe6') + R(124, 54, 52, 32, '#9a9b94') +
+    // 椅子：高椅背、椅腳
+    S('M258 204L264 124Q266 112 256 114', '#3a3631', 6) + S('M274 204L280 130', '#3a3631', 6) + S('M261 150H277M259 178H276', '#3a3631', 4) +
+    R(224, 198, 60, 9, '#3a3631', 'rx="3"') + S('M230 206L226 228M278 206L282 228', '#3a3631', 5) +
+    P('M150 212Q140 140 188 120Q222 116 234 140Q252 172 262 212Z', '#1c1c1e') +
+    C(198, 104, 17, '#e8d2b6') + P('M180 104Q182 82 200 80Q220 82 218 104Q210 92 200 94Q190 92 180 104Z', '#f2efe6') +
+    S('M216 104Q222 118 218 132', '#f2efe6', 4) +
+    C(190, 103, 1.9, INK) + E(193, 110, 2.6, 1.6, '#f7a9a0') + S('M184 112q2.5 2 5 0', INK, 1.4) +
+    E(190, 160, 11, 6, '#f2efe6') + R(136, 204, 44, 12, '#3a3631', 'rx="3"');
+  add('惠斯勒的母親', "Whistler's Mother", '詹姆斯・惠斯勒', '1871', 'L', s);
+})();
+
+/* 16 吹笛少年：三七步站姿、雙手把笛子舉到嘴邊 */
+add('吹笛少年', 'The Fifer', '愛德華・馬奈', '1866', 'P',
+  R(0, 0, 240, 320, '#cfcabd') + E(128, 300, 60, 9, '#b5b0a3') +
+  P('M98 204H120L114 292H98Z', '#c8382b') + P('M124 204H146L162 288H144Z', '#c8382b') + S('M108 206L106 290M136 206L152 286', '#1d1f2c', 4) +
+  E(100, 296, 16, 5.5, '#1d1f2c', 'transform="rotate(-12 100 296)"') + E(160, 292, 16, 5.5, '#1d1f2c', 'transform="rotate(28 160 292)"') +
+  P('M88 214Q86 132 104 112H144Q162 132 160 214Z', '#1d1f2c') + S('M100 114L156 206', '#f2efe6', 8) + R(146, 194, 22, 30, '#f2efe6', 'rx="4"') +
+  C(116, 140, 3, '#e6b84a') + C(116, 160, 3, '#e6b84a') + C(116, 180, 3, '#e6b84a') + C(116, 200, 3, '#e6b84a') +
+  C(124, 84, 22, '#f2d6b4') + P('M100 74Q104 50 124 50Q146 50 150 74Z', '#1d1f2c') + R(100, 68, 50, 6, '#e6b84a') + fc(122, 86, 1.8, { noMouth: true }) +
+  S('M124 99L52 86', '#e9e2cf', 5) +
+  S('M148 122Q136 124 108 104', '#1d1f2c', 13) + S('M102 120Q72 122 78 96', '#1d1f2c', 13) +
+  C(106, 100, 6.5, '#f2d6b4') + C(78, 94, 6.5, '#f2d6b4'));
+
+/* 17 霧海上的旅人：一手插腰、一手扶杖 */
+add('霧海上的旅人', 'Wanderer above the Sea of Fog', '卡斯巴・大衛・弗烈德利赫', '約1818', 'P',
+  R(0, 0, 240, 320, '#d6dde2') + P('M0 120Q40 90 80 110Q130 70 180 104Q210 90 240 100V170H0Z', '#9aa3ab') +
+  P('M0 150Q60 130 120 146Q180 128 240 144V200H0Z', '#eef0f2') + P('M0 190Q40 170 70 186L90 200H0Z', '#6f767c') +
+  P('M150 196Q190 170 240 180V214H140Z', '#6f767c') + P('M0 206Q80 190 160 204Q200 196 240 206V240H0Z', '#eef0f2') +
+  P('M0 320V252Q60 222 110 232Q140 212 170 232Q210 242 240 262V320Z', '#2b2828') +
+  R(106, 228, 11, 26, '#25392f') + R(128, 226, 11, 22, '#25392f') +
+  P('M104 236Q98 180 110 150H136Q146 180 144 236Z', '#25392f') +
+  S('M136 158L158 184L136 200', '#25392f', 10) + S('M110 158L100 194', '#25392f', 10) + C(136, 202, 5, '#e8c9a8') +
+  S('M136 200L150 250', '#3a2a1c', 3.5) +
+  C(123, 136, 14, '#7a4a2c'));
+
+/* 18 吻 */
+(() => {
+  let s = R(0, 0, 240, 320, '#c9a04a');
+  for (let i = 0; i < 26; i++) s += C(8 + (i * 71) % 228, 8 + (i * 47) % 220, 2.5, '#e6c46a');
+  s += P('M0 252Q60 222 120 234Q180 222 240 242V320H0Z', '#6aa04a');
+  [[30, 270, '#f3a7c0'], [70, 290, '#f6d65a'], [190, 276, '#f2efe6'], [210, 300, '#f3a7c0'], [120, 300, '#f6d65a'], [16, 300, '#f2efe6']].forEach(([x, y, c]) => s += C(x, y, 5, c));
+  s += P('M60 282Q40 160 92 80Q140 48 182 100Q210 180 192 282Q150 300 120 296Q90 300 60 282Z', '#e7be3a');
+  [[120, 120], [146, 150], [128, 190], [156, 220], [134, 250], [164, 110]].forEach(([x, y], i) => s += R(x, y, 10, 22, i % 2 ? '#f2efe6' : '#1e1c1f'));
+  [[80, 200, '#d9604a'], [96, 236, '#5a8ac0'], [74, 260, '#f3a7c0'], [104, 270, '#d9604a'], [84, 150, '#5a8ac0']].forEach(([x, y, c]) => s += C(x, y, 7, c));
+  s += C(140, 78, 22, '#7a5a2c') + E(128, 64, 8, 4, '#6aa04a') + E(148, 60, 8, 4, '#6aa04a') + E(158, 74, 7, 4, '#6aa04a') +
+    E(104, 116, 20, 18, '#f1d4b4') + P('M86 106Q92 90 110 96Q100 100 92 112Z', '#b5703a') + C(92, 100, 3.5, '#f3a7c0') + C(100, 94, 3, '#f6d65a') +
+    fc(104, 116, 1.4, { closed: true }) + E(150, 116, 9, 10, '#f1d4b4');
+  add('吻', 'The Kiss', '古斯塔夫・克林姆', '1908', 'P', s);
+})();
+
+/* 19 生命之樹：很多捲曲的樹枝 */
+(() => {
+  let s = R(0, 0, 320, 240, '#e9c46a') + R(0, 222, 320, 18, '#d1a64c') + P('M148 240L155 124H171L178 240Z', '#8a5a2e');
+  const spiral = (cx, cy, r, dir, a0) => {
+    let d = '';
+    for (let k = 0; k <= 26; k++) { const t = k / 26, a = a0 + dir * t * 2.1 * Math.PI, rr = r * (1 - t * .88); d += (k ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ' ' + (cy + Math.sin(a) * rr).toFixed(1); }
+    return d;
+  };
+  const br = (fx, fy, cx, cy, r, dir, a0, w) => {
+    const sx = cx + Math.cos(a0) * r, sy = cy + Math.sin(a0) * r;
+    return S(`M${fx} ${fy}Q${(fx + sx) / 2} ${Math.min(fy, sy) - 10} ${sx.toFixed(1)} ${sy.toFixed(1)}`, '#6b4422', w) + S(spiral(cx, cy, r, dir, a0), '#6b4422', w * .8);
+  };
+  [[163, 130, 106, 72, 18, 1, 0, 6], [163, 130, 220, 72, 18, -1, Math.PI, 6], [160, 150, 64, 110, 17, 1, 0, 6], [166, 150, 262, 110, 17, -1, Math.PI, 6],
+   [158, 172, 34, 160, 14, 1, 0, 5], [168, 172, 292, 160, 14, -1, Math.PI, 5], [163, 124, 150, 40, 14, 1, Math.PI / 2, 5], [163, 124, 182, 34, 13, -1, Math.PI / 2, 5],
+   [130, 96, 120, 30, 10, -1, Math.PI / 2, 4], [196, 96, 210, 28, 10, 1, Math.PI / 2, 4], [110, 130, 98, 132, 9, -1, Math.PI, 3.5], [216, 130, 228, 134, 9, 1, 0, 3.5],
+   [80, 150, 90, 186, 9, 1, -Math.PI / 2, 3.5], [246, 150, 236, 188, 9, -1, -Math.PI / 2, 3.5], [60, 116, 30, 96, 10, 1, 0, 3.5], [266, 116, 296, 94, 10, -1, Math.PI, 3.5],
+   [140, 160, 120, 196, 8, -1, 0, 3], [186, 160, 206, 196, 8, 1, Math.PI, 3]].forEach(a => s += br(...a));
+  [[100, 100], [226, 100], [70, 140], [256, 140], [140, 60], [186, 56], [44, 178], [282, 178], [120, 150], [206, 150], [86, 60], [240, 60]].forEach(([x, y]) => s += SP(x, y, 3, 7, 3.5, '#7a9a3a') + C(x + 9, y + 5, 2.6, '#d98a3a'));
+  s += P('M236 52Q246 40 258 50L266 48L260 56Q250 64 238 60Z', '#1c1c1c') + C(250, 50, 1.6, '#f2efe6') + fc(163, 202, 1.6, { eye: '#f4e2c0', blush: '#c98a5a' });
+  add('生命之樹', 'The Tree of Life', '古斯塔夫・克林姆', '1909', 'L', s);
+})();
+
+/* 20 杏花 */
+(() => {
+  let s = R(0, 0, 320, 240, '#7fbfc9') + S('M-10 204Q80 172 140 120Q190 80 260 60Q300 50 330 40', '#4a3a2e', 10) +
+    S('M140 120Q150 70 130 20', '#4a3a2e', 6) + S('M200 92Q230 130 270 150', '#4a3a2e', 6) + S('M84 166Q60 120 70 80', '#4a3a2e', 5);
+  const bl = (x, y, r) => { let t = ''; for (let k = 0; k < 5; k++) { const a = (k * 72 - 90) * Math.PI / 180; t += C(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .85, '#f6f3ea'); } return t + C(x, y, r * .55, '#e9a7a7'); };
+  [[40, 186, 9], [110, 140, 10], [140, 100, 8], [132, 30, 9], [180, 90, 11], [230, 70, 10], [290, 48, 9], [260, 146, 10], [230, 116, 8], [70, 90, 9], [60, 130, 8], [300, 30, 7]].forEach(a => s += bl(...a));
+  [[160, 70], [210, 100], [100, 160], [276, 60]].forEach(([x, y]) => s += E(x, y, 4, 6, '#e9a7a7'));
+  s += fc(180, 91, .9);
+  add('杏花', 'Almond Blossoms', '文森・梵谷', '1890', 'L', s);
+})();
+
+/* 21 梵谷的臥室：床靠右牆斜斜往前、兩張草編椅 */
+(() => {
+  const chair = (x, y, k, back) => {
+    let c = S(`M${x} ${y}V${y + 24 * k}M${x + 26 * k} ${y - 4 * k}V${y + 20 * k}M${x + 8 * k} ${y - 6 * k}V${y + 16 * k}`, '#b8862e', 3.5 * k) +
+      P(`M${x - 4 * k} ${y}L${x + 8 * k} ${y - 9 * k}L${x + 32 * k} ${y - 12 * k}L${x + 28 * k} ${y - 2 * k}Z`, '#e6b84c');
+    if (back) c += S(`M${x + 6 * k} ${y - 8 * k}V${y - 46 * k}M${x + 30 * k} ${y - 11 * k}V${y - 50 * k}M${x + 6 * k} ${y - 26 * k}L${x + 30 * k} ${y - 30 * k}M${x + 6 * k} ${y - 40 * k}L${x + 30 * k} ${y - 44 * k}`, '#b8862e', 3.5 * k);
+    return c;
+  };
+  let s = P('M70 18H246V148H70Z', '#8ea2cb') + P('M0 0L70 18V148L0 196Z', '#7d93c0') + P('M246 18L320 0V188L246 148Z', '#9aaed4') +
+    P('M0 196L70 148H246L320 188V240H0Z', '#c98f5a') + S('M40 218L120 150M140 240L170 150M230 240L220 150M0 210L320 205', '#a8703f', 3) +
+    R(16, 70, 34, 110, '#5a7ab8') + R(110, 40, 44, 52, '#79b07e') + S('M110 40H154V92H110ZM132 40V92M110 66H154', '#e0b84a', 3) +
+    R(166, 46, 22, 30, '#e0b84a') + S('M166 46H188V76H166Z', '#7a5a2a', 2) +
+    R(100, 112, 60, 7, '#e3a83a') + S('M104 119V146M156 119V146', '#c98a2c', 4) + C(114, 106, 6, '#5a7ab8') + C(138, 108, 5, '#f2efe6') +
+    P('M252 34L282 28V58L252 62Z', '#3f6b4a') + P('M288 30L310 26V52L288 56Z', '#e0b84a') + R(256, 70, 14, 20, '#e0b84a') +
+    // 床
+    P('M196 82L250 78V124L196 128Z', '#e3a83a') +
+    P('M196 128L250 124L320 186L254 214Z', '#e3a83a') + P('M200 136L252 130L320 192L258 218Z', '#c93b2b') +
+    E(214, 128, 14, 6, '#f2efe6') + E(238, 126, 12, 6, '#f2efe6') + fc(226, 116, .8) +
+    P('M196 128L254 214V238L196 152Z', '#d4952e') + P('M254 214L320 186V212L254 238Z', '#e3a83a');
+  s += chair(170, 150, .85, 1) + chair(34, 200, 1.2, 1);
+  add('梵谷的臥室', 'Bedroom in Arles', '文森・梵谷', '1888', 'L', s);
+})();
+
+/* 22 夜晚露天咖啡座 */
+(() => {
+  let s = R(0, 0, 240, 320, '#1f3a7a');
+  [[150, 20], [200, 46], [170, 80], [220, 110], [120, 30]].forEach(([x, y]) => s += C(x, y, 9, '#3f5aa0') + C(x, y, 4, '#f6e6a0'));
+  s += P('M150 120H240V270H150Z', '#2c4a7a') + R(170, 140, 16, 20, '#e3b84a') + R(206, 140, 16, 20, '#e3b84a') + R(170, 190, 16, 20, '#e3b84a') + R(206, 190, 16, 20, '#e3b84a') +
+    P('M0 0H96V260H0Z', '#f0a63a') + P('M0 70L132 106V136L0 104Z', '#f2c339') + C(118, 96, 9, '#f6e6a0') +
+    P('M0 260L130 226L240 268V320H0Z', '#e8a44a') + P('M130 226L240 236V320H170Z', '#6f7f9a');
+  [[180, 260], [200, 290], [222, 252], [190, 310], [226, 300]].forEach(([x, y]) => s += C(x, y, 4, '#a9b4c8'));
+  [[40, 250, 15], [90, 238, 12], [64, 282, 16]].forEach(([x, y, r]) => s += E(x, y, r, 5, '#f2efe6') + S(`M${x} ${y + 4}V${y + 24}`, '#6b4a2a', 3));
+  s += R(14, 120, 30, 30, '#d98a2c') + fc(48, 170, 2, { blush: '#f8c27a' });
+  add('夜晚露天咖啡座', 'Café Terrace at Night', '文森・梵谷', '1888', 'P', s);
+})();
+
+/* 23 大橋驟雨：較寬、微微拱起的橋 */
+(() => {
+  let s = R(0, 0, 240, 320, '#c9d2c8') + P('M0 0H240V62Q120 78 0 58Z', '#3a3f4a') +
+    P('M0 128Q120 118 240 124V146H0Z', '#4b5a4a') + R(0, 142, 240, 178, '#5d8ab0') + S('M10 170H90M140 160H230M30 300H110', '#7ba4c6', 4);
+  const qy = (x, a, b, c) => { const t = x / 240; return (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c; };
+  for (let x = 14; x < 240; x += 28) s += S(`M${x} ${qy(x, 266, 214, 220) - 2}V320`, '#8a6a42', 5);
+  s += P('M0 236Q110 182 240 190V220Q110 214 0 266Z', '#c59a62') + S('M0 236Q110 182 240 190', '#a07a48', 3) + S('M0 228Q110 174 240 182', '#8a6a42', 3);
+  [[40, '#e3cf9a'], [86, '#b59a5a'], [142, '#e3cf9a'], [196, '#b59a5a']].forEach(([x, c]) => { const y = qy(x, 236, 182, 190); s += P(`M${x - 13} ${y - 14}Q${x} ${y - 34} ${x + 13} ${y - 14}Z`, c) + R(x - 4, y - 14, 8, 14, '#3a3f4a') + (x === 142 ? fc(x, y - 22, .9) : ''); });
+  for (let i = 0; i < 40; i++) { const x = (i * 37) % 250 - 6, y = (i * 53) % 300; s += S(`M${x} ${y}l-6 22`, '#3a3f4a', 1.2); }
+  add('大橋驟雨', 'Sudden Shower over Shin-Ōhashi', '歌川廣重', '1857', 'P', s);
+})();
+
+/* 24 沉睡的吉普賽人 */
+(() => {
+  let s = R(0, 0, 320, 240, '#2e3f5a') + C(70, 40, 14, '#f2edd6');
+  [[40, 80], [100, 60], [180, 20], [290, 80], [140, 90]].forEach(([x, y]) => s += C(x, y, 1.8, '#f2edd6'));
+  s += P('M0 140Q80 118 160 134Q240 118 320 130V164H0Z', '#5d6a72') + R(0, 156, 320, 84, '#d8c48c');
+  let f = E(170, 136, 48, 22, '#c79a5a') + R(132, 140, 10, 30, '#c79a5a') + R(200, 140, 10, 30, '#c79a5a') + S('M216 134Q246 120 240 96', '#c79a5a', 6) + C(240, 94, 6, '#8a5a2a') +
+    C(126, 126, 24, '#9a6a32') + C(124, 130, 15, '#e0bc7c') + fc(124, 130, 1.3) +
+    P('M60 200Q100 182 200 186Q240 190 250 204Q200 218 70 214Z', '#c9893a');
+  [[90, '#d9534f'], [120, '#5a8ac0'], [150, '#f2efe6'], [180, '#d9534f'], [210, '#5a8ac0']].forEach(([x, c]) => f += S(`M${x} 190V212`, c, 6));
+  f += C(52, 200, 14, '#7a4f38') + fc(52, 201, 1.1, { closed: true, eye: '#f2e0c8', blush: '#b5705a' }) +
+    E(190, 224, 15, 9, '#b5703a') + S('M204 222L236 214', '#7a4a2a', 3) + P('M250 216Q244 196 256 190Q268 196 262 216Z', '#e8d9b0');
+  s += G('translate(320,0) scale(-1,1)', f);
+  add('沉睡的吉普賽人', 'The Sleeping Gypsy', '亨利・盧梭', '1897', 'L', s);
+})();
+
+/* 25 熱帶風暴中的老虎 */
+(() => {
+  let s = R(0, 0, 320, 240, '#a9ad9a') + S('M70 0L82 30L70 34L88 70', '#f2efe6', 3);
+  const lf = (x, y, rx, ry, rot, c) => E(x, y, rx, ry, c, `transform="rotate(${rot} ${x} ${y})"`);
+  s += lf(20, 60, 50, 14, 60, '#3f6b3a') + lf(60, 30, 44, 12, -30, '#5f8f3f') + lf(300, 50, 50, 14, -60, '#2f5530') + lf(270, 110, 40, 12, 30, '#7fb04a') +
+    lf(30, 150, 46, 12, -20, '#7fb04a') + lf(290, 180, 44, 13, -30, '#3f6b3a') + lf(110, 20, 40, 10, 20, '#2f5530') + lf(210, 24, 40, 11, -20, '#5f8f3f');
+  const t = E(174, 172, 52, 26, '#e98a2c') + S('M218 170Q252 150 262 120', '#e98a2c', 8) +
+    E(140, 196, 12, 8, '#e98a2c') + E(206, 196, 12, 8, '#e98a2c') +
+    S('M160 152Q166 172 160 190M182 150Q188 170 182 192M204 156Q208 172 204 188', '#2a221c', 4) +
+    C(104, 146, 10, '#e98a2c') + C(134, 144, 10, '#e98a2c') + C(118, 160, 26, '#e98a2c') + E(118, 170, 13, 9, '#f6efe2') + fc(118, 160, 2.1) +
+    S('M96 156l8 2M140 156l-8 2', '#2a221c', 3);
+  s += G('translate(320,0) scale(-1,1)', t);
+  s += lf(40, 220, 50, 14, -10, '#2f5530') + lf(150, 230, 50, 12, 10, '#5f8f3f') + lf(260, 226, 50, 14, -14, '#3f6b3a');
+  add('熱帶風暴中的老虎', 'Tiger in a Tropical Storm', '亨利・盧梭', '1891', 'L', s);
+})();
+
+/* 26 維納斯的誕生：左上兩位風神、右邊兩位女神、站在貝殼上的長捲髮維納斯 */
+(() => {
+  let s = R(0, 0, 320, 132, '#cfe3dc') + R(0, 118, 320, 122, '#8fc6c0');
+  [[30, 160], [70, 204], [230, 200], [52, 228], [110, 150], [210, 150]].forEach(([x, y]) => s += S(`M${x} ${y}l6 6l6 -6`, '#d8ece8', 2.5));
+  s += P('M244 240L258 116H320V240Z', '#9cb87a') + C(300, 84, 24, '#6e8f5a') + C(280, 64, 16, '#6e8f5a') + R(296, 96, 5, 30, '#7a5a3a');
+  // 左上：抱在一起飛的兩位風神
+  s += P('M10 40Q40 18 80 30Q104 44 96 70Q70 92 30 84Q8 70 10 40Z', '#6e8fbf') + P('M30 60Q50 50 76 58Q90 76 70 92Q44 100 26 86Z', '#a6cfa8') +
+    C(94, 44, 11, '#f2d4b4') + fc(94, 45, .9, { o: true }) + C(76, 72, 10, '#f2d4b4') + fc(76, 73, .8, { o: true }) +
+    P('M84 36Q86 28 96 30Q106 32 104 40Q96 34 84 36Z', '#c98a4a') + P('M66 66Q68 58 78 60Q88 62 86 70Q78 64 66 66Z', '#9a6a32') +
+    S('M110 50Q124 58 134 74M96 84Q112 90 124 104', '#eef6f4', 3);
+  [[118, 34], [134, 60], [190, 40], [214, 70], [110, 104], [150, 22]].forEach(([x, y]) => s += C(x, y, 3.5, '#f3a7c0'));
+  // 貝殼與維納斯
+  s += P('M104 236Q160 174 216 236Z', '#f0d6b4') + S('M160 236V190M140 236L128 204M180 236L192 204M124 236L110 216M196 236L210 216', '#d9b48a', 3);
+  s += P('M150 222L153 186H167L170 222Z', '#f6dcc4') + E(151, 225, 7, 3, '#f6dcc4') + E(168, 225, 7, 3, '#f6dcc4') +
+    P('M146 190Q142 148 151 124H170Q180 148 174 190Z', '#f6dcc4') +
+    P('M147 100Q138 78 160 72Q184 72 178 100Q190 124 180 148Q192 170 180 196Q170 200 172 180Q180 158 170 140Q176 120 168 104Q160 98 156 110Q150 128 158 152Q150 170 158 186Q144 176 148 152Q140 130 150 112Z', '#d9853a') +
+    S('M176 110q8 8 0 16q-8 8 0 16q8 8 0 16q-8 8 0 16', '#c06f2a', 3) + S('M152 118q-6 8 0 16q6 8 0 16', '#c06f2a', 3) +
+    P('M154 140Q162 134 172 142Q166 150 158 152Z', '#d9853a') + C(161, 90, 12, '#f6dcc4') + fc(161, 92, 1);
+  // 右邊兩位女神
+  s += P('M270 76Q280 66 290 76L296 206H262Z', '#eef0e6') + C(281, 66, 10, '#f2d4b4') + fc(281, 67, .8) + P('M272 62Q276 54 284 56Q292 58 290 66Q282 60 272 62Z', '#c98a4a') +
+    C(274, 120, 3, '#f3a7c0') + C(286, 140, 3, '#f3a7c0') + C(278, 170, 3, '#f3a7c0') +
+    P('M240 86Q248 76 258 86L262 204H234Z', '#e8b4c0') + C(249, 76, 10, '#f2d4b4') + fc(249, 77, .8) + P('M240 72Q244 64 252 66Q260 68 258 76Q250 70 240 72Z', '#9a6a32') +
+    P('M246 110Q200 118 194 176Q220 170 240 146Z', '#c34a5a');
+  add('維納斯的誕生', 'The Birth of Venus', '桑德羅・波提切利', '約1485', 'L', s);
+})();
+
+/* 27 拾穗 */
+(() => {
+  let s = R(0, 0, 320, 240, '#e8e2c4') + R(0, 90, 320, 150, '#d8b878') + P('M220 92Q236 72 252 92Z', '#c9a05a') + P('M260 92Q280 66 300 92Z', '#c9a05a') +
+    R(190, 84, 30, 8, '#b59a6a');
+  for (let i = 0; i < 20; i++) { const x = (i * 47) % 320, y = 110 + (i * 29) % 120; s += S(`M${x} ${y}l4 -6`, '#c9a35e', 3); }
+  const gl = (x, cap, top, skirt, face) =>
+    P(`M${x - 22} 220Q${x - 20} 186 ${x} 180Q${x + 22} 186 ${x + 22} 220Z`, skirt) +
+    P(`M${x - 10} 186Q${x - 34} 170 ${x - 40} 156Q${x - 20} 146 ${x + 8} 178Z`, top) +
+    C(x - 44, 160, 10, '#e9c79a') + P(`M${x - 54} 160Q${x - 52} 146 ${x - 40} 148Q${x - 30} 152 ${x - 34} 160Z`, cap) +
+    S(`M${x - 34} 168L${x - 46} 206`, '#e9c79a', 5) + (face ? fc(x - 46, 163, .9) : '');
+  s += gl(90, '#4b6a9a', '#6b6a8a', '#5a4a3a', 1) + gl(178, '#c4473b', '#b07a4a', '#4a4a5a', 1) +
+    P('M256 222Q252 180 264 160H286Q296 190 292 222Z', '#8a6a4a') + C(274, 150, 11, '#e9c79a') + P('M262 148Q266 134 280 136Q290 140 286 150Z', '#e0b13e') + fc(274, 152, .9);
+  add('拾穗', 'The Gleaners', '尚－法蘭索瓦・米勒', '1857', 'L', s);
+})();
+
+/* 28 大碗島的星期天下午：左邊的湖、撐洋傘穿蓬裙的女士們 */
+(() => {
+  let s = R(0, 0, 320, 240, '#6fa24a') + P('M0 0H320V40Q200 54 140 46Z', '#4f7d3a') +
+    P('M0 0H150Q110 70 96 120Q86 160 60 190L0 200Z', '#5a8ac0') + S('M20 40H80M10 90H60M30 140H70', '#8ab4dc', 3) +
+    P('M40 70L52 30L64 70Z', '#f2efe6') + P('M36 72H70L64 80H42Z', '#8a5a3a') + P('M14 120Q30 114 46 120Q30 126 14 120Z', '#3a4a5a') +
+    P('M96 120Q200 104 320 110V240H50Q90 180 96 120Z', '#9fcb6a') + P('M90 200Q160 186 220 240H60Z', '#4f7d3a');
+  [[180, 0], [250, -6], [300, 4]].forEach(([x, y]) => s += R(x - 3, y + 28, 6, 80, '#3a4a3a') + C(x, y + 18, 26, '#3f6b3a'));
+  const lady = (x, y, k, dress, par) =>
+    P(`M${x - 10 * k} ${y}Q${x - 12 * k} ${y - 28 * k} ${x - 5 * k} ${y - 44 * k}H${x + 5 * k}Q${x + 8 * k} ${y - 32 * k} ${x + 20 * k} ${y - 24 * k}Q${x + 24 * k} ${y - 8 * k} ${x + 16 * k} ${y}Z`, dress) +
+    C(x, y - 50 * k, 6 * k, dress) + S(`M${x - 3 * k} ${y - 36 * k}L${x - 6 * k} ${y - 66 * k}`, '#2c2b33', 1.6 * k) +
+    P(`M${x - 22 * k} ${y - 62 * k}Q${x - 6 * k} ${y - 84 * k} ${x + 10 * k} ${y - 62 * k}Z`, par);
+  s += lady(116, 200, 1.1, '#d9734a', '#f2a35a') + lady(196, 178, 1, '#f2efe6', '#f2d4b4') + lady(150, 140, .8, '#8a6bb3', '#c8a8e8') +
+    lady(236, 132, .7, '#2c2b33', '#d9534f') + lady(300, 110, .55, '#5a8ac0', '#f2efe6') + lady(186, 108, .5, '#c8382b', '#f2efe6');
+  s += lady(262, 234, 2.2, '#2c2b33', '#d9734a') + fc(262, 124, 1, { eye: '#e8d9b0', blush: '#7a5a6a' }) +
+    P('M296 234Q298 170 306 134H318L320 234Z', '#2c2b33') + C(310, 122, 9, '#2c2b33') + R(300, 104, 20, 10, '#2c2b33') +
+    E(222, 228, 10, 6, '#2c2b33') + S('M214 228Q204 216 212 208', '#2c2b33', 3) +
+    P('M150 210Q150 176 158 160H170Q178 180 176 210Z', '#f2efe6') + C(164, 152, 8, '#f2d4b4') + fc(164, 153, .75);
+  for (let i = 0; i < 60; i++) s += C((i * 53) % 320, (i * 37) % 240, 1.6, i % 2 ? '#f2e6a0' : '#3f6b3a', 'opacity=".5"');
+  add('大碗島的星期天下午', 'A Sunday on La Grande Jatte', '喬治・秀拉', '1884–1886', 'L', s);
+})();
+
+/* 29 巴別塔 */
+(() => {
+  let s = R(0, 0, 320, 240, '#a9c8dc') + E(260, 40, 40, 14, '#f2f4f2') + E(60, 30, 30, 10, '#f2f4f2') +
+    P('M0 150Q30 140 50 170L60 240H0Z', '#5d8ab0') + R(50, 200, 270, 40, '#a6a36a');
+  const lv = [[60, 210, 260, 180], [76, 180, 244, 150], [92, 150, 228, 120], [108, 120, 212, 92], [124, 92, 196, 68], [140, 68, 180, 50]];
+  lv.forEach(([a, y, b, y2], i) => {
+    const sh = (y - y2) * .25;
+    s += P(`M${a} ${y}L${a + sh} ${y2}H${b - sh}L${b} ${y}Z`, i % 2 ? '#c79a5f' : '#d9b27a');
+    for (let x = a + 10; x < b - 10; x += 14) s += R(x, y - (y - y2) * .65, 6, (y - y2) * .45, '#7a5a3a', 'rx="3"');
+  });
+  s += E(160, 48, 26, 10, '#f2f4f2') + fc(160, 196, 1.8, { eye: '#4b3a2a', blush: '#e8a07a' });
+  [[70, 214, '#d9c39a'], [250, 214, '#d9c39a'], [280, 218, '#d9c39a']].forEach(([x, y, c]) => s += R(x, y, 14, 10, c) + P(`M${x - 2} ${y}L${x + 7} ${y - 7}L${x + 16} ${y}Z`, '#b5523c'));
+  add('巴別塔', 'The Tower of Babel', '老彼得・布勒哲爾', '1563', 'L', s);
+})();
+
+/* 30 雪中獵人 */
+(() => {
+  let s = R(0, 0, 320, 240, '#b9c7bf') + P('M140 110L170 60L190 90L214 40L240 86L262 56L300 110Z', '#dfe6e2') +
+    S('M140 110L170 60L190 90L214 40L240 86L262 56L300 110', '#9aa8a2', 3) +
+    R(0, 110, 320, 130, '#eef1ee') + P('M150 150Q200 136 260 146Q290 160 250 176Q190 182 150 168Z', '#9fb8b2') + P('M210 190Q260 184 300 194Q280 206 220 204Z', '#9fb8b2');
+  [[180, 156], [200, 160], [230, 152], [250, 196], [270, 192]].forEach(([x, y]) => s += C(x, y, 2.5, '#3a3228'));
+  [[210, 120], [240, 126], [180, 128]].forEach(([x, y]) => s += R(x, y, 14, 10, '#8a6a4a') + P(`M${x - 2} ${y}L${x + 7} ${y - 6}L${x + 16} ${y}Z`, '#f4f5f2'));
+  s += P('M0 240V120L180 200L200 240Z', '#f4f5f2');
+  [[30, 200], [90, 220], [140, 232]].forEach(([x, y]) => s += S(`M${x} ${y}V${y - 120}M${x} ${y - 60}l-14 -16M${x} ${y - 80}l12 -14M${x} ${y - 40}l14 -12`, '#3a3228', 4));
+  [[50, 170], [72, 180], [96, 190]].forEach(([x, y], i) => s += P(`M${x - 7} ${y + 14}Q${x - 8} ${y - 6} ${x} ${y - 8}Q${x + 8} ${y - 6} ${x + 7} ${y + 14}Z`, '#3a3228') + C(x, y - 12, 5, '#3a3228') + S(`M${x + 6} ${y - 6}L${x + 16} ${y - 30}`, '#5a4a3a', 2));
+  [[60, 196], [86, 206], [112, 214]].forEach(([x, y]) => s += E(x, y, 8, 4, '#3a3228'));
+  s += S('M240 40q6 -6 12 0q6 -6 12 0', '#3a3228', 3) + fc(30, 148, 1, { eye: '#f4f5f2', blush: '#9a7a6a' });
+  add('雪中獵人', 'The Hunters in the Snow', '老彼得・布勒哲爾', '1565', 'L', s);
+})();
+
+/* 31 乾草車 */
+(() => {
+  let s = R(0, 0, 320, 240, '#8fb4d6') + E(90, 50, 60, 22, '#f2f2ee') + E(200, 30, 50, 16, '#d9dde0') + E(160, 90, 50, 14, '#f2f2ee') +
+    P('M90 152Q200 140 320 148V174H90Z', '#b9c97a');
+  [[40, 90, 34], [80, 110, 26], [10, 120, 30]].forEach(([x, y, r]) => s += C(x, y, r, '#3f5a32'));
+  s += R(20, 118, 60, 52, '#c9b48a') + P('M14 120L50 92L86 120Z', '#9a5a3a') + R(34, 134, 10, 12, '#5a4a3a');
+  [[250, 70, 40], [290, 100, 36], [220, 120, 32], [300, 40, 30], [270, 140, 30]].forEach(([x, y, r], i) => s += C(x, y, r, i % 2 ? '#2f4a28' : '#4b6a38'));
+  s += R(0, 170, 320, 70, '#6f8a7a') + S('M20 200H90M140 214H220M240 196H300', '#9ab0a2', 4) +
+    P('M124 158L194 154L198 186L126 190Z', '#8a5a32') + C(136, 190, 12, 'none', 'stroke="#4a3220" stroke-width="4"') + C(186, 188, 12, 'none', 'stroke="#4a3220" stroke-width="4"') +
+    E(96, 182, 18, 9, '#3a2a22') + C(80, 172, 7, '#3a2a22') + E(108, 188, 16, 8, '#5a3a2a') + fc(150, 172, 1.1, { eye: '#f2e6c8', blush: '#c98a5a' }) +
+    E(220, 168, 7, 4, '#3a2a22');
+  add('乾草車', 'The Hay Wain', '約翰・康斯特勃', '1821', 'L', s);
+})();
+
+/* 32 戰艦無畏號 */
+add('戰艦無畏號', 'The Fighting Temeraire', 'J.M.W. 透納', '1839', 'L',
+  R(0, 0, 320, 240, '#a9bfcf') + P('M140 160Q180 40 320 30V160Z', '#f2b04a') + P('M200 160Q240 100 320 90V160Z', '#e2603a') +
+  C(262, 150, 14, '#e0442a') + R(0, 158, 320, 82, '#7a8a96') + S('M220 176H300M200 196H290M230 216H310', '#f2c66a', 5) + S('M40 210H140', '#9aaab6', 4) +
+  S('M70 176V40M100 176V30M126 176V56', '#d9d2c2', 4) + S('M56 70H88M84 60H118M58 110H90M88 100H118', '#d9d2c2', 3) +
+  P('M30 178L150 172L140 198L40 200Z', '#e3ddd0') +
+  P('M110 194L190 188L184 206L116 208Z', '#2a2522') + R(150, 158, 9, 32, '#2a2522') + P('M150 158Q130 130 100 128Q130 110 162 152Z', '#7a3a2a') +
+  fc(150, 198, 1, { eye: '#f2c66a', blush: '#7a3a2a' }));
+
+/* 33 奧菲莉亞：仰躺漂在水面上，雙手張開 */
+(() => {
+  let s = R(0, 0, 320, 240, '#2f4a32') + P('M0 0H320V70Q200 90 120 70Q60 60 0 80Z', '#4f7a3a') + P('M0 240V190Q120 176 200 200Q260 216 320 200V240Z', '#4f7a3a') +
+    P('M0 90Q160 110 320 84V190Q160 210 0 184Z', '#3a5a52');
+  [[30, 40], [80, 54], [150, 60], [230, 50], [290, 40], [60, 210], [260, 220]].forEach(([x, y]) => s += E(x, y, 14, 6, '#6aa04a'));
+  s += S('M20 0Q40 60 30 110M40 0Q60 50 56 96', '#6a8a3a', 3) +
+    S('M60 158Q150 172 280 154', '#5f8078', 4) +
+    P('M104 142Q160 124 250 136Q296 144 282 160Q220 172 150 168Q114 166 104 152Z', '#d9d2b4') + S('M130 150Q180 140 250 150M150 160Q200 154 260 160', '#c9b06a', 2.5) +
+    P('M76 144Q92 132 120 134L118 154Q94 158 78 154Z', '#cfc6a4') +
+    P('M34 140Q40 126 58 128Q48 142 56 158Q38 158 34 146Z', '#9a5a2c') + S('M36 150Q26 156 22 166M40 134Q28 128 20 130', '#9a5a2c', 3) +
+    E(62, 142, 15, 12, '#f2dcc4') + fc(64, 140, 1.05) + E(70, 152, 6, 3, '#d9534f', 'opacity=".4"') +
+    S('M88 144L80 118', '#f2dcc4', 5) + C(79, 115, 4.5, '#f2dcc4') + S('M118 140L128 116', '#f2dcc4', 5) + C(129, 113, 4.5, '#f2dcc4');
+  [[110, 176, '#d9534f'], [170, 182, '#f2efe6'], [214, 178, '#6a86c8'], [150, 120, '#d9534f'], [246, 168, '#f2efe6'], [196, 124, '#f6d65a'], [96, 128, '#f2efe6']].forEach(([x, y, c]) => s += C(x, y, 5, c));
+  add('奧菲莉亞', 'Ophelia', '約翰・艾佛雷特・米萊', '1851–1852', 'L', s);
+})();
+
+/* 34 鞦韆：繩子從右上拉到畫面中間 */
+(() => {
+  let s = R(0, 0, 240, 320, '#3f5f36') + P('M100 0H240V100Q200 130 150 90Q110 50 100 0Z', '#d8e4d0');
+  [[20, 40, 50, '#5f8a46'], [70, 10, 34, '#2f4a2a'], [230, 170, 46, '#5f8a46'], [40, 280, 60, '#2f4a2a'], [200, 290, 50, '#7fae5a'], [10, 160, 40, '#7fae5a']].forEach(([x, y, r, c]) => s += C(x, y, r, c));
+  s += S('M150 20Q200 10 240 30', '#4a3a2a', 7) + C(232, 16, 20, '#5f8a46') +
+    S('M220 26L112 172M236 34L150 178', '#c9b48a', 2) +
+    P('M96 176Q116 142 150 152Q192 178 172 212Q130 224 100 204Z', '#f1a7b4') + S('M104 200Q130 214 168 206', '#f8cdd4', 5) +
+    S('M110 196L74 152', '#f6dcc4', 5) + P('M50 96Q60 88 68 96L54 102Z', '#f1a7b4') +
+    C(132, 134, 13, '#f6dcc4') + E(130, 122, 20, 6, '#f2e6c0') + fc(132, 136, 1.1) +
+    C(44, 246, 10, '#f2d4b4') + S('M50 256L74 226', '#3a4a6a', 6) + fc(44, 247, .8) + P('M30 262Q44 252 60 262L60 280H30Z', '#3a4a6a');
+  add('鞦韆', 'The Swing', '尚－歐諾黑・福拉哥納爾', '1767', 'P', s);
+})();
+
+/* 35 舞台上的舞者 */
+add('舞台上的舞者', "L'Étoile", '艾德加・竇加', '1878', 'P',
+  R(0, 0, 240, 320, '#6e8a6a') + P('M120 0H240V110L120 140Z', '#d9864a') + R(10, 20, 40, 90, '#1d1d1f') + C(30, 14, 12, '#e9c79a') +
+  P('M0 150L240 112V320H0Z', '#c9a073') + S('M0 200L240 170M0 250L240 230M0 300L240 290', '#b08858', 3) +
+  P('M70 186Q120 152 186 182Q156 214 112 218Q80 208 70 186Z', '#f3f1ea') + S('M84 196Q120 210 170 190', '#d9dde4', 4) +
+  S('M118 214L112 290M136 214L170 270', '#f2d6b4', 6) +
+  R(125, 140, 10, 14, '#f2d6b4') +
+  P('M118 186L114 150H146L142 186Z', '#f3f1ea') + S('M118 154L76 138M142 154L188 128', '#f2d6b4', 5) +
+  S('M122 150H138', '#1d1d1f', 3) +
+  C(140, 122, 8, '#7a3a22') + C(130, 134, 14, '#f2d6b4') + P('M116 134Q114 118 130 117Q146 118 144 134Q138 124 130 125Q122 124 116 134Z', '#7a3a22') +
+  C(120, 122, 4, '#f3a7c0') + C(126, 117, 3, '#f6d65a') + fc(131, 137, 1, { closed: true }));
+
+/* 36 構成第八號 */
+(() => {
+  let s = R(0, 0, 320, 240, '#ede3c8') + C(72, 66, 50, '#8b6bb3') + C(72, 66, 40, '#1f1d22') + C(64, 58, 16, '#e7c24a') +
+    fc(78, 76, 1.6, { eye: '#ede3c8', blush: '#8b6bb3' }) +
+    S('M120 220L300 30M140 40L300 200M20 200H200M230 20V220', '#1f1d22', 3) +
+    P('M150 190L200 110L230 190Z', '#d9534f') + P('M250 60L300 40L290 100Z', '#5a8ac0') + P('M30 140L80 120L70 180Z', '#e7c24a');
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += R(240 + i * 14, 150 + j * 14, 14, 14, (i + j) % 2 ? '#f2efe6' : '#1f1d22');
+  [[140, 70, 10, '#e7c24a'], [190, 60, 7, '#5fae8a'], [110, 140, 8, '#e98a5a'], [280, 130, 6, '#d9534f'], [180, 210, 9, '#5a8ac0']].forEach(a => s += C(...a));
+  s += S('M100 30Q120 10 140 30', '#5a8ac0', 4) + S('M250 220Q270 200 290 220', '#d9534f', 4);
+  add('構成第八號', 'Composition VIII', '瓦西里・康丁斯基', '1923', 'L', s);
+})();
+
+/* 37 創造亞當：亞當側躺、用手肘撐起身體；上帝的斗篷裡有很多小天使 */
+add('創造亞當', 'The Creation of Adam', '米開朗基羅', '約1512', 'L',
+  R(0, 0, 320, 240, '#dcd2bc') + P('M0 240V176Q60 166 150 200L172 240Z', '#8ca06a') +
+  S('M128 188L172 210', '#f0c9a0', 14) + S('M124 184Q142 164 150 168L150 198', '#f0c9a0', 13) +
+  P('M60 158Q64 146 78 150L130 180Q140 190 128 198L68 178Q54 172 60 158Z', '#f0c9a0') +
+  S('M64 160L48 196', '#f0c9a0', 9) + E(48, 198, 8, 4, '#f0c9a0') +
+  S('M70 156Q112 140 155 148', '#f0c9a0', 9) + C(158, 144, 6, '#f0c9a0') +
+  C(50, 146, 14, '#f0c9a0') + P('M36 142Q38 128 52 130Q64 132 62 142Q52 136 42 146Z', '#8a5a2c') + fc(50, 148, 1.05) +
+  P('M196 52Q290 20 320 70V190Q270 198 220 156Q190 110 196 52Z', '#b9534a') + P('M210 68Q280 44 310 82V176Q270 184 230 150Q206 114 210 68Z', '#e9c2b4') +
+  P('M222 104Q260 96 300 120L290 150Q250 150 228 130Z', '#e8e2d4') + C(206, 112, 13, '#f0d6b4') + P('M196 118Q206 146 218 118Z', '#f2efe6') +
+  P('M194 106Q198 94 210 96Q220 100 216 108Z', '#f2efe6') + fc(204, 112, 1) +
+  S('M210 128L176 136', '#f0d6b4', 8) + C(172, 137, 6, '#f0d6b4') +
+  [[232, 80], [256, 70], [282, 76], [300, 96], [244, 96], [270, 92], [292, 140], [262, 164], [236, 152], [304, 166], [222, 74]].map(([x, y]) => C(x, y, 7.5, '#f0d6b4') + P(`M${x - 7} ${y - 2}Q${x - 6} ${y - 9} ${x} ${y - 8}Q${x + 6} ${y - 9} ${x + 7} ${y - 2}Q${x} ${y - 5} ${x - 7} ${y - 2}Z`, '#c98a4a') + fc(x, y + 1, .55)).join(''));
+
+/* 38 自由引導人民：旗子往左飄，藍色靠旗桿 */
+add('自由引導人民', 'Liberty Leading the People', '歐仁・德拉克洛瓦', '1830', 'L',
+  R(0, 0, 320, 240, '#b9a888') + E(80, 80, 70, 30, '#d9cdb0') + E(260, 70, 70, 26, '#8a7a5a') + R(280, 110, 14, 40, '#9a8a6a') + R(298, 120, 10, 30, '#9a8a6a') +
+  S('M160 200L178 22', '#6b4a2a', 3) +
+  P('M177 24Q162 14 146 28V72Q160 62 174 68Z', '#2a4fa0') + P('M146 28Q130 40 114 30V76Q130 84 146 72Z', '#f2efe6') + P('M114 30Q98 18 82 34V80Q98 72 114 76Z', '#d8312b') +
+  P('M130 240Q126 170 146 130H176Q196 180 196 240Z', '#e2cfa0') + S('M170 134L172 72', '#efd0aa', 6) + C(160, 112, 14, '#efd0aa') +
+  P('M144 108Q146 90 162 92Q176 94 174 106Q162 98 150 108Z', '#c8382b') + fc(160, 115, 1.1) +
+  P('M70 240Q70 170 90 150H110Q122 190 120 240Z', '#2a2a2e') + C(100, 138, 11, '#efd0aa') + R(88, 116, 24, 14, '#2a2a2e') + R(84, 128, 32, 4, '#2a2a2e') + fc(100, 141, .9) +
+  P('M210 240Q212 190 226 176H242Q252 200 250 240Z', '#3a3a4a') + C(234, 164, 10, '#efd0aa') + E(234, 156, 12, 5, '#3a3a4a') + fc(234, 166, .8) +
+  P('M0 240V212Q80 198 160 222Q240 202 320 218V240Z', '#5a4a3a'));
+
+/* 39 最後的晚餐 */
+(() => {
+  let s = R(0, 0, 320, 240, '#4a3a2e') + P('M0 0L80 30V140L0 200Z', '#5a4a3a') + P('M320 0L240 30V140L320 200Z', '#5a4a3a') + R(80, 30, 160, 110, '#8a7a62') +
+    R(140, 50, 40, 60, '#b9d3e0') + R(100, 60, 26, 44, '#b9d3e0') + R(194, 60, 26, 44, '#b9d3e0') +
+    R(20, 50, 30, 50, '#3a2e24') + R(270, 50, 30, 50, '#3a2e24') + R(0, 196, 320, 44, '#6b5a46');
+  const robes = ['#c8382b', '#5a8ac0', '#5fae8a', '#e3b84a', '#8a6bb3', '#d9864a'];
+  const hair = ['#6b4a2a', '#3a2a1c', '#c98a4a', '#f2efe6'];
+  const xs = [28, 50, 72, 98, 118, 138, 182, 202, 222, 248, 270, 292];
+  xs.forEach((x, i) => s += P(`M${x - 13} 166Q${x - 12} 132 ${x} 130Q${x + 12} 132 ${x + 13} 166Z`, robes[i % 6]) + C(x, 122, 9, '#f0d2b0') + P(`M${x - 9} 120Q${x - 8} 110 ${x} 111Q${x + 8} 110 ${x + 9} 120Q${x} 116 ${x - 9} 120Z`, hair[i % 4]) + fc(x, 123, .6));
+  s += P('M144 166Q146 120 160 118Q174 120 176 166Z', '#c8382b') + P('M144 166Q148 136 160 134L156 166Z', '#2a4fa0') + C(160, 104, 11, '#f0d2b0') +
+    P('M148 102Q150 88 160 90Q170 88 172 102Q160 96 148 102Z', '#6b4a2a') + fc(160, 106, .8) +
+    R(14, 160, 292, 40, '#f1ede2') + S('M14 172H306', '#d9d2c0', 3) + C(80, 160, 5, '#e3c48a') + C(200, 160, 5, '#e3c48a') + C(250, 160, 4, '#e3c48a');
+  add('最後的晚餐', 'The Last Supper', '李奧納多・達文西', '約1495–1498', 'L', s);
+})();
+
+/* 40 夏 */
+(() => {
+  let s = R(0, 0, 240, 320, '#1f2a24') + P('M40 320Q50 250 110 236H170Q220 250 220 320Z', '#d8b45a') +
+    S('M60 270L90 300M90 260L130 300M130 256L170 300M170 260L200 290M70 300L110 262M120 300L156 258M160 300L196 266', '#b8923a', 3);
+  [[86, 60, 16, '#7a4a8a'], [106, 52, 14, '#7a4a8a'], [96, 74, 13, '#6a3a7a'], [150, 50, 18, '#5a3a7a'], [176, 70, 16, '#5f8a3a'], [124, 40, 14, '#e3c25a'], [70, 90, 14, '#c8282b'], [190, 100, 14, '#e3c25a']].forEach(a => s += C(...a));
+  s += S('M130 28L120 6M140 26L144 4M150 30L160 10', '#e3c25a', 4) +
+    E(130, 150, 58, 70, '#e8c84a') + C(110, 160, 32, '#f2a06a') + C(118, 172, 16, '#e2574a', 'opacity=".55"') +
+    E(150, 150, 12, 26, '#a6c25a', 'transform="rotate(-12 150 150)"') + C(168, 124, 7, '#c8282b') + C(110, 126, 7, '#c8282b') +
+    C(110, 126, 2.4, INK) + C(168, 124, 2.4, INK) + E(140, 200, 18, 7, '#7fb04a') + C(132, 200, 3.5, '#a6dc84') + C(140, 201, 3.5, '#a6dc84') + C(148, 200, 3.5, '#a6dc84') +
+    E(186, 160, 10, 22, '#f2d45a') + S('M186 140Q196 150 194 176', '#7fb04a', 4) + E(80, 116, 14, 7, '#5f8a3a', 'transform="rotate(-30 80 116)"');
+  add('夏', 'Summer', '朱塞佩・阿爾欽博托', '1563', 'P', s);
+})();
+
+const DIM = { L: [320, 240], P: [240, 320], S: [280, 280] };
+L.forEach((p, i) => {
+  p.i = i; [p.w, p.h] = DIM[p.o];
+  p.full = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${p.w} ${p.h}" width="${p.w}" height="${p.h}">${p.svg}</svg>`;
+  p.url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(p.full);
+  const cols = []; (p.svg.match(/(?:fill|stroke)="(#[0-9a-fA-F]{6})"/g) || []).forEach(m => { const c = m.slice(-8, -1).toLowerCase(); if (!cols.includes(c)) cols.push(c); });
+  p.cols = cols;
+});
+return L;
+})();
+
+/* ========== 鑑定：把玩家的畫和原畫縮小成色塊格子來比較 ========== */
+const SCORE = (() => {
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const GRIDS = { L: [[4, 3], [8, 6], [16, 12]], P: [[3, 4], [6, 8], [12, 16]], S: [[4, 4], [7, 7], [14, 14]] };
+  const WEI = [.4, .35, .25];
+  let DTH = .5, NB = .8;
+  function loadImg(url) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; }); }
+  function down(src, w, h) {
+    let cw = src.width, ch = src.height, cur = src;
+    while (cw / 2 >= w * 1.5) {
+      cw = Math.max(w, Math.round(cw / 2)); ch = Math.max(h, Math.round(ch / 2));
+      const c = mk(cw, ch), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, cw, ch); cur = c;
+    }
+    const c = mk(w, h), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, w, h);
+    return x.getImageData(0, 0, w, h).data;
+  }
+  function cellSim(a, i, b, j) {
+    const dr = a[i] - b[j], dg = a[i + 1] - b[j + 1], db = a[i + 2] - b[j + 2];
+    return Math.max(0, 1 - Math.sqrt((2 * dr * dr + 4 * dg * dg + 3 * db * db) / 9) / 255 / DTH);
+  }
+  // a = 玩家、b = 原畫；每一格也和原畫鄰近格子比較，位置稍微偏一點也不會扣太多
+  function sim(a, b, w, h) {
+    let t = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      let s = cellSim(a, i, b, i);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        s = Math.max(s, NB * cellSim(a, i, b, (Y * w + X) * 4));
+      }
+      t += s;
+    }
+    return t / (w * h);
+  }
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  function solid(arr, rgb) { const o = new Uint8ClampedArray(arr.length); for (let i = 0; i < o.length; i += 4) { o[i] = rgb[0]; o[i + 1] = rgb[1]; o[i + 2] = rgb[2]; o[i + 3] = 255; } return o; }
+  // 準備原畫：在畫布同尺寸繪製，再縮成各格子
+  async function prepare(p, cw, ch) {
+    const im = await loadImg(p.url);
+    const big = mk(cw, ch), x = big.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch); x.drawImage(im, 0, 0, cw, ch);
+    const grids = GRIDS[p.o].map(([w, h]) => down(big, w, h));
+    // 調色盤：依原畫上的面積挑最常用的顏色
+    const sm = down(big, 64, Math.round(64 * ch / cw));
+    const cols = p.cols.map(hex), cnt = cols.map(() => 0);
+    let ar = 0, ag = 0, ab = 0, n = 0;
+    for (let i = 0; i < sm.length; i += 4) {
+      let bi = 0, bd = 1e9;
+      cols.forEach((c, k) => { const d = (c[0] - sm[i]) ** 2 + (c[1] - sm[i + 1]) ** 2 + (c[2] - sm[i + 2]) ** 2; if (d < bd) { bd = d; bi = k; } });
+      cnt[bi]++; ar += sm[i]; ag += sm[i + 1]; ab += sm[i + 2]; n++;
+    }
+    let pal = p.cols.map((c, k) => [c, cnt[k]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 13).map(x => x[0]);
+    const lum = h => { const [r, g, b] = hex(h); return .3 * r + .59 * g + .11 * b; };
+    if (!pal.some(c => lum(c) > 225)) pal.push('#ffffff');
+    if (!pal.some(c => lum(c) < 60)) pal.push('#2b2730');
+    pal = pal.slice(0, 14).sort((a, b) => lum(a) - lum(b));
+    const avg = [ar / n, ag / n, ab / n];
+    const ref = { o: p.o, grids, pal };
+    // 基準線：整張塗滿單一顏色能得到的相似度，扣掉它才算分
+    let base = 0;
+    [avg, ...pal.map(hex), hex('#fbf8f1')].forEach(rgb => { base = Math.max(base, rawOf(ref, ref.grids.map(g => solid(g, rgb)))); });
+    ref.base = base;
+    return ref;
+  }
+  function rawOf(ref, gs) { const G = GRIDS[ref.o]; return gs.reduce((t, g, k) => t + WEI[k] * sim(g, ref.grids[k], G[k][0], G[k][1]), 0); }
+  function judge(ref, canvas) {
+    const gs = GRIDS[ref.o].map(([w, h]) => down(canvas, w, h));
+    const raw = rawOf(ref, gs);
+    const k = clampN((raw - ref.base) / (1 - ref.base), 0, 1);
+    return api.RAW ? Math.round(k * 100) : curve(k);
+  }
+  const curve = k => Math.round(100 * Math.min(1, Math.pow(k / .8, .65)));
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+  var api; api = { prepare, judge, loadImg, mk, down, setD: (v, nb) => { DTH = v; if (nb) NB = nb; } }; return api;
+})();
+
+
+/* ========== 基本工具 ========== */
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const todayNum = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const fmtD = n => n ? `${Math.floor(n / 10000)}.${String(Math.floor(n / 100) % 100).padStart(2, '0')}.${String(n % 100).padStart(2, '0')}` : '';
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function mixHex(a, b, k) { const A = hex2rgb(a), B = hex2rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+const INK = '#4b4566', RED = '#e3413b';
+const N = ART.length;
+
+/* ========== 存檔（單一 key、帶版本欄位） ==========
+   格式 v2：{v:2, s:[每幅畫最高分…], d:[每幅最高分那張畫的縮圖字串…], c:[7 張證書取得日期，0=未取得], n:證書名字, a:[音樂,音效], i:看過開場動畫, f:被識破次數}
+   v1 沒有 d，讀到時補成空陣列。
+   縮圖字串＝調色盤（每個字元是這幅畫顏色表的編號）+ '.' + 每格 4 bit 的顏色編號（base64），橫畫 44x33、直畫 33x44、方畫 38x38 */
+const SAVE_KEY = DEMO ? 'rosegold-museum-demo' : 'rosegold-museum';
+function loadSave() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+  const d = { v: 2, s: [], d: [], c: [0, 0, 0, 0, 0, 0, 0], n: '', a: [1, 1], i: 0, f: 0 };
+  if (DEMO && (!s || typeof s !== 'object')) {
+    d.s = ART.map((p, i) => [96, 88, 92, 81, 77, 90, 85][i % 7]); d.c = d.c.map(() => todayNum()); d.i = 1; d.f = 1; d.n = '小鼠和小貓';
+    return d;
+  }
+  if (!s || typeof s !== 'object') return d;
+  // v1 → v2：v1 沒有縮圖，補成空陣列；下一次存檔就會寫成 v2
+  return {
+    v: 2,
+    s: Array.isArray(s.s) ? s.s.slice(0, N).map(x => clamp(+x || 0, 0, 100)) : [],
+    d: Array.isArray(s.d) ? s.d.slice(0, N).map(x => typeof x === 'string' ? x.slice(0, 1200) : '') : [],
+    c: [0, 1, 2, 3, 4, 5, 6].map(i => (Array.isArray(s.c) && +s.c[i]) || 0),
+    n: typeof s.n === 'string' ? s.n.slice(0, 10) : '',
+    a: Array.isArray(s.a) ? [s.a[0] ? 1 : 0, s.a[1] ? 1 : 0] : [1, 1],
+    i: s.i ? 1 : 0,
+    f: Math.max(0, +s.f || 0),
+  };
+}
+let SAVE = loadSave();
+function persist() {
+  while (SAVE.s.length && !SAVE.s[SAVE.s.length - 1]) SAVE.s.pop();
+  for (let k = 0; k < SAVE.d.length; k++) if (!SAVE.d[k]) SAVE.d[k] = '';
+  while (SAVE.d.length && !SAVE.d[SAVE.d.length - 1]) SAVE.d.pop();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {}
+}
+const PASS = 40;
+const best = i => SAVE.s[i] || 0;
+const cleared = i => best(i) >= PASS;
+const nCleared = () => ART.reduce((t, p, i) => t + (cleared(i) ? 1 : 0), 0);
+const curIdx = () => { for (let i = 0; i < N; i++) if (!cleared(i)) return i; return N; };
+const starsOf = s => s >= 85 ? 5 : s >= 70 ? 4 : s >= 55 ? 3 : s >= PASS ? 2 : s > 0 ? 1 : 0;
+const totalStars = () => ART.reduce((t, p, i) => t + (cleared(i) ? starsOf(best(i)) : 0), 0);
+const musicOn = () => !!SAVE.a[0];
+const sfxOn = () => !!SAVE.a[1];
+
+/* ========== 音訊：WebAudio 即時合成 + 手機靜音模式也能播放 ========== */
+let actx = null, sfxBus = null, musicBus = null, noiseBuf = null, mediaEl = null;
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+function silentWavURL() {
+  const sr = 8000, n = 4000, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function keepMediaPlaying() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!musicOn() && !sfxOn()) { if (mediaEl) mediaEl.pause(); return; }
+  try {
+    if (!mediaEl) {
+      mediaEl = document.createElement('audio');
+      mediaEl.src = silentWavURL(); mediaEl.loop = true; mediaEl.preload = 'auto';
+      mediaEl.setAttribute('playsinline', ''); mediaEl.setAttribute('webkit-playsinline', ''); mediaEl.setAttribute('x-webkit-airplay', 'deny');
+    }
+    if (mediaEl.paused && !document.hidden) { const p = mediaEl.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+}
+function ac() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const master = actx.createGain(); master.gain.value = .9; master.connect(actx.destination);
+    sfxBus = actx.createGain(); sfxBus.connect(master);
+    musicBus = actx.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
+    noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (actx.state !== 'running' && !document.hidden) { try { actx.resume(); } catch (e) {} }
+  return actx;
+}
+function unlockAudio() {
+  keepMediaPlaying();
+  try {
+    ac();
+    const b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource();
+    s.buffer = b; s.connect(actx.destination); s.start(0);
+    musicSync();
+  } catch (e) {}
+}
+function tone(freq, dur, type = 'sine', vol = .15, slide = 0, delay = 0) {
+  if (!sfxOn()) return;
+  try {
+    ac();
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + .03);
+  } catch (e) {}
+}
+function noise(dur, vol, freq, ftype = 'bandpass', delay = 0, bus) {
+  if (!bus && !sfxOn()) return;
+  try {
+    ac();
+    const t = actx.currentTime + Math.max(0, delay);
+    const s = actx.createBufferSource(); s.buffer = noiseBuf;
+    const f = actx.createBiquadFilter(); f.type = ftype; f.frequency.value = freq; f.Q.value = 1.1;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(bus || sfxBus); s.start(t, Math.random() * .5); s.stop(t + dur + .03);
+  } catch (e) {}
+}
+function buzz(p) { if (!sfxOn()) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+const sfx = {
+  click: () => { tone(880, .05, 'triangle', .07); buzz(8); },
+  pick: () => tone(rand(620, 760), .08, 'sine', .08, 1.5),
+  tick: () => tone(1320, .05, 'square', .04),
+  dawn: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .22, 'triangle', .08, 0, i * .07)); noise(.5, .04, 4000, 'highpass', .1); },
+  run: () => { for (let i = 0; i < 10; i++) noise(.05, .12, 900 + (i % 2) * 300, 'bandpass', i * .14); },
+  fill: () => { tone(300, .12, 'sine', .14, 2.2); noise(.08, .05, 1500, 'bandpass', .02); },
+  undo: () => tone(700, .1, 'triangle', .07, .5),
+  clear: () => noise(.3, .12, 2200, 'bandpass'),
+  peek: () => { [1568, 1976, 2349].forEach((f, i) => tone(f, .18, 'sine', .05, 0, i * .05)); },
+  submit: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, .16, 'triangle', .1, 0, i * .08)); },
+  pop: () => tone(rand(500, 640), .09, 'sine', .07, 1.8),
+  cheer: () => { [659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .2, 'triangle', .09, 0, i * .08)); },
+  boo: () => { tone(392, .3, 'sawtooth', .05, .7); tone(330, .45, 'triangle', .1, .6, .25); buzz([60, 40, 120]); },
+  stamp: () => { tone(110, .18, 'sine', .3, .5); noise(.12, .25, 600, 'lowpass'); buzz(30); },
+  star: k => tone(880 * Math.pow(1.12, k), .14, 'triangle', .09),
+  cert: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .22, 'triangle', .1, 0, i * .09)); [1568, 2093].forEach((f, i) => tone(f, .3, 'sine', .04, 0, .55 + i * .08)); },
+  alarm: () => { [880, 660, 880, 660].forEach((f, i) => tone(f, .14, 'square', .04, 0, i * .15)); },
+};
+
+/* --- 背景音樂：美術館小步舞曲／半夜潛入／作畫時間 --- */
+const SONG = {
+  menu: { bpm: 96, ch: [[48, 0], [45, 1], [41, 0], [43, 0], [48, 0], [41, 0], [43, 0], [48, 0]],
+    mel: [76, 0, 0, 0, 79, 0, 77, 0, 76, 0, 0, 0, 72, 0, 0, 0, 74, 0, 0, 0, 77, 0, 76, 0, 74, 0, 0, 0, 71, 0, 0, 0,
+      72, 0, 0, 0, 76, 0, 79, 0, 81, 0, 0, 0, 79, 0, 77, 0, 76, 0, 74, 0, 72, 0, 74, 0, 72, 0, 0, 0, 0, 0, 0, 0] },
+  night: { bpm: 112, ch: [[45, 1], [45, 1], [50, 1], [45, 1], [45, 1], [50, 1], [40, 0], [45, 1]],
+    mel: [69, 0, 72, 0, 0, 0, 69, 0, 76, 0, 0, 0, 75, 0, 0, 0, 69, 0, 72, 0, 0, 0, 69, 0, 74, 0, 0, 0, 72, 0, 0, 0,
+      69, 0, 72, 0, 76, 0, 79, 0, 77, 0, 76, 0, 74, 0, 72, 0, 71, 0, 0, 0, 72, 0, 71, 0, 69, 0, 0, 0, 0, 0, 0, 0] },
+  draw: { bpm: 120, ch: [[48, 0], [41, 0], [48, 0], [43, 0], [48, 0], [41, 0], [43, 0], [48, 0]],
+    mel: [72, 0, 74, 0, 76, 0, 72, 0, 77, 0, 76, 0, 74, 0, 0, 0, 76, 0, 77, 0, 79, 0, 76, 0, 74, 0, 72, 0, 71, 0, 0, 0,
+      72, 0, 74, 0, 76, 0, 79, 0, 81, 0, 79, 0, 77, 0, 76, 0, 74, 0, 76, 0, 74, 0, 71, 0, 72, 0, 0, 0, 0, 0, 0, 0] },
+};
+const music = { want: null, playing: false, step: 0, nextT: 0, timer: null, duck: 1 };
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function mNote(m, t, dur, type, vol) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = mtof(m);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + .05);
+}
+function playStep(i, t) {
+  const S = SONG[music.want]; if (!S) return;
+  const e = 60 / S.bpm / 2, s = i % 8, bar = Math.floor(i / 8) % 8;
+  const [root, minor] = S.ch[bar];
+  const m = S.mel[i % 64];
+  if (music.want === 'night') {
+    if (s % 2 === 0) mNote(root + (s % 4 ? 7 : 0), t, e * .5, 'triangle', .16);
+    if (s % 2 === 1) noise(.02, .02, 7000, 'highpass', t - actx.currentTime, musicBus);
+    if (m) mNote(m, t, e * .55, 'triangle', .07), mNote(m + 12, t, e * .25, 'sine', .02);
+  } else if (music.want === 'draw') {
+    if (s % 2 === 0) mNote(root + [0, 7, 12, 7][s / 2], t, e * .8, 'triangle', .15);
+    if (s === 2 || s === 6) [0, minor ? 3 : 4, 7].forEach(k => mNote(root + 12 + k, t, e * .5, 'square', .012));
+    if (s % 2 === 1) noise(.025, .025, 8000, 'highpass', t - actx.currentTime, musicBus);
+    if (m) mNote(m, t, e * 1.3, 'triangle', .07), mNote(m, t, e * .6, 'square', .015);
+  } else {
+    if (s === 0 || s === 4) mNote(root + (s ? 7 : 0), t, e * 3, 'triangle', .12);
+    if (s === 0) [0, minor ? 3 : 4, 7].forEach(k => mNote(root + 12 + k, t, e * 6, 'sine', .025));
+    if (m) mNote(m, t, e * 2.6, 'triangle', .08);
+  }
+}
+function scheduler() {
+  if (!actx) return;
+  const now = actx.currentTime;
+  if (music.nextT < now - .2) music.nextT = now + .05;
+  while (music.nextT < now + .12) {
+    playStep(music.step, music.nextT);
+    music.nextT += 60 / ((SONG[music.want] || SONG.menu).bpm) / 2;
+    music.step = (music.step + 1) % 64;
+  }
+}
+function musicSync() {
+  if (!actx) return;
+  const on = musicOn() && music.want;
+  const t = actx.currentTime;
+  musicBus.gain.cancelScheduledValues(t);
+  musicBus.gain.setTargetAtTime(on ? .55 * music.duck : 0, t, .18);
+  if (on && !music.playing) { music.playing = true; music.nextT = t + .08; music.timer = setInterval(scheduler, 25); }
+  else if (!on && music.playing) setTimeout(() => { if (!(musicOn() && music.want) && music.playing) { clearInterval(music.timer); music.playing = false; } }, 800);
+}
+function setMusic(mode) { if (music.want !== mode) music.step = 0; music.want = mode; musicSync(); }
+
+/* ========== 角色：和終極打地鼠一樣的大頭小動物 ========== */
+const SPC = { mouse: '#e6e1e6', cat: '#f6c28b', bunny: '#ffffff', chick: '#ffe08a', frog: '#a6dc84', bear: '#d9a679', pig: '#ffc8ce', dog: '#f3d9b5' };
+const MOUSE = { sp: 'mouse', fur: SPC.mouse, col: RED, dots: true, mask: true, veg: false, hat: null, face: 'n' };
+const CAT = { sp: 'cat', fur: SPC.cat, col: RED, dots: true, mask: true, veg: false, hat: null, face: 'n' };
+const FRIEND_SP = ['bunny', 'chick', 'frog', 'bear', 'pig', 'dog'];
+const SCARF = ['#5aa6e6', '#7cc576', '#f2c94c', '#a98bd8', '#f39a4c', '#ef8db0'];
+const HAT_OK = { bear: 1, pig: 1, dog: 1, chick: 1 };
+function drawCritter(parent, s, bust) {
+  const g = el('g', {}, parent);
+  const c = s.fur || SPC[s.sp];
+  // 身體是圓形；只露上半身時畫成半圓
+  const bd = bust ? 'M -40 4 A 40 34 0 0 1 40 4 Z' : 'M 0 -28 A 40 38 0 1 1 0 48 A 40 38 0 1 1 0 -28 Z';
+  el('path', { d: bd, fill: c }, g);
+  if (s.sp === 'bunny') el('path', { d: bd, fill: 'none', stroke: '#efe6dc', 'stroke-width': 2 }, g);
+  const hg = el('g', { transform: 'translate(0,-52) scale(2)' }, g);
+  drawHead(hg, s, c);
+  drawScarf(g, s.col, s.dots);
+  if (!bust) {
+    const pc = mixHex(c, '#8a6a58', .14);
+    [-1, 1].forEach(k => el('ellipse', { cx: 30 * k, cy: -3, rx: 11, ry: 8, fill: pc }, g));
+  }
+  return g;
+}
+function drawScarf(g, col, dots) {
+  const sh = mixHex(col, '#000000', .2);
+  el('rect', { x: -34, y: -22, width: 68, height: 16, rx: 8, fill: col }, g);
+  el('path', { d: 'M 6 -12 L 30 12 Q 22 17 13 16 Z', fill: col }, g);
+  el('path', { d: 'M 6 -12 L 30 12 Q 26 14 22 15 Z', fill: sh, opacity: .5 }, g);
+  el('circle', { cx: 9, cy: -13, r: 6.5, fill: sh }, g);
+  if (dots) [[-25, -14], [-12, -16], [-2, -11], [21, 5], [17, 13], [25, -16]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 2.1, fill: '#fff', opacity: .9 }, g));
+}
+function drawHead(g, s, c) {
+  const t = s.sp, pair = fn => { fn(1); fn(-1); };
+  if (t === 'cat') pair(k => {
+    el('polygon', { points: `${-18 * k},-6 ${-15 * k},-25 ${-3 * k},-17`, fill: c }, g);
+    el('polygon', { points: `${-14 * k},-11 ${-13 * k},-20 ${-7 * k},-16`, fill: '#f5b7c2' }, g);
+  });
+  else if (t === 'bunny') pair(k => {
+    el('ellipse', { cx: -8 * k, cy: -26, rx: 5.5, ry: 13, fill: c, transform: `rotate(${-8 * k} ${-8 * k} -26)` }, g);
+    el('ellipse', { cx: -8 * k, cy: -25, rx: 2.6, ry: 9, fill: '#f5b7c2', transform: `rotate(${-8 * k} ${-8 * k} -25)` }, g);
+  });
+  else if (t === 'pig') pair(k => el('polygon', { points: `${-16 * k},-10 ${-19 * k},-23 ${-6 * k},-17`, fill: '#f5adb7' }, g));
+  else if (t === 'bear') pair(k => { el('circle', { cx: -14 * k, cy: -15, r: 7, fill: c }, g); el('circle', { cx: -14 * k, cy: -15, r: 3.5, fill: '#f0c9a8' }, g); });
+  else if (t === 'mouse') pair(k => { el('circle', { cx: -16 * k, cy: -14, r: 9, fill: c }, g); el('circle', { cx: -16 * k, cy: -14, r: 5, fill: '#f5b7c2' }, g); });
+  else if (t === 'frog') pair(k => el('circle', { cx: -9 * k, cy: -15, r: 8, fill: c }, g));
+  if (t === 'pig') el('ellipse', { cx: 0, cy: 0, rx: 21, ry: 19, fill: c }, g);
+  else el('circle', { r: 20, fill: c }, g);
+  if (t === 'dog') pair(k => el('ellipse', { cx: -18 * k, cy: -4, rx: 6, ry: 11, fill: '#d9b48a', transform: `rotate(${18 * k} ${-18 * k} -4)` }, g));
+  if (t === 'chick') el('path', { d: 'M -3 -19 Q -4 -27 1 -26 Q 2 -22 4 -27 Q 8 -25 3 -19 Z', fill: '#f6c94c' }, g);
+  if (t === 'bear') el('ellipse', { cx: 0, cy: 5, rx: 8, ry: 6, fill: '#f1d3b5' }, g);
+  if (t === 'dog') el('ellipse', { cx: 0, cy: 5, rx: 8, ry: 6, fill: '#fff6ea' }, g);
+  const ey = t === 'frog' ? -15 : -2, ex = t === 'frog' ? 9 : 7;
+  if (s.mask) {
+    el('path', { d: 'M 18 -6 L 27 -10 L 25 -3 L 28 2 L 18 0 Z', fill: '#3d3550' }, g);
+    el('path', { d: 'M -20 -7 Q 0 -11 20 -7 L 19.5 3 Q 0 -1 -19.5 3 Z', fill: '#3d3550' }, g);
+    pair(k => el('circle', { cx: -ex * k, cy: ey, r: 4.3, fill: '#fffaf3' }, g));
+  }
+  const face = s.face || 'n';
+  if (face === 'c') pair(k => {
+    const x = -ex * k;
+    el('path', { d: `M ${x - 3.2} ${ey + 1} Q ${x} ${ey - 2.6} ${x + 3.2} ${ey + 1}`, fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round' }, g);
+    el('path', { d: `M ${x} ${ey + 3} Q ${x - 2.4} ${ey + 7} ${x} ${ey + 8.4} Q ${x + 2.4} ${ey + 7} ${x} ${ey + 3} Z`, fill: '#9fd3f5' }, g);
+  });
+  else if (face === 'h') pair(k => { const x = -ex * k; el('path', { d: `M ${x - 3} ${ey + 1} Q ${x} ${ey - 3} ${x + 3} ${ey + 1}`, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g); });
+  else if (face === 's') pair(k => { const x = -ex * k; el('path', { d: `M ${x} ${ey - 4} L ${x + 1.2} ${ey - 1.2} L ${x + 4} ${ey} L ${x + 1.2} ${ey + 1.2} L ${x} ${ey + 4} L ${x - 1.2} ${ey + 1.2} L ${x - 4} ${ey} L ${x - 1.2} ${ey - 1.2} Z`, fill: '#f6c94c' }, g); });
+  else pair(k => el('circle', { cx: -ex * k, cy: ey, r: 2.6, fill: INK }, g));
+  pair(k => el('ellipse', { cx: -12.5 * k, cy: 5, rx: 3.8, ry: 2.4, fill: t === 'frog' ? '#f78f9f' : '#f7a9a0' }, g));
+  const mouth = d => el('path', { d, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g);
+  const my = t === 'pig' ? 11 : t === 'frog' ? 3 : t === 'bear' || t === 'dog' ? 6.5 : 5.5;
+  if (t === 'pig') { el('ellipse', { cx: 0, cy: 4, rx: 6.5, ry: 4.5, fill: '#f5a3ae' }, g); pair(k => el('ellipse', { cx: -2.2 * k, cy: 4, rx: 1.1, ry: 1.6, fill: '#d9808c' }, g)); }
+  else if (t === 'chick') el('polygon', { points: '-3.5,2 3.5,2 0,7', fill: '#f4a14a' }, g);
+  else if (t === 'bear' || t === 'dog') el('ellipse', { cx: 0, cy: 2.5, rx: 2.4, ry: 1.7, fill: INK }, g);
+  else if (t !== 'frog') el('ellipse', { cx: 0, cy: 2.5, rx: 1.9, ry: 1.4, fill: '#e8848f' }, g);
+  if (face === 'o') el('ellipse', { cx: 0, cy: my + 2, rx: 2.6, ry: 3.2, fill: INK }, g);
+  else if (face === 'c') mouth(`M -3.5 ${my + 2.5} q 3.5 -3 7 0`);
+  else if (t === 'frog') mouth('M -6 3 q 6 5 12 0');
+  else if (t !== 'chick') mouth(`M -3.5 ${my} q 3.5 3 7 0`);
+  if (s.hat) {
+    const col = s.col, sh = mixHex(col, '#000000', .2), lt = mixHex(col, '#ffffff', .35);
+    if (s.hat === 'beanie') {
+      el('path', { d: 'M -19 -9 Q -19 -30 0 -30 Q 19 -30 19 -9 Z', fill: col }, g);
+      el('rect', { x: -21, y: -13, width: 42, height: 7, rx: 3.5, fill: sh }, g);
+      el('circle', { cx: 0, cy: -31, r: 4.2, fill: lt }, g);
+      if (s.dots) [[-9, -20], [3, -24], [11, -16]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 1.3, fill: '#fff', opacity: .9 }, g));
+    } else {
+      el('path', { d: 'M -18 -9 Q -18 -28 0 -28 Q 18 -28 18 -9 Z', fill: col }, g);
+      el('path', { d: 'M 4 -11 Q 26 -13 30 -6 Q 20 -3 4 -7 Z', fill: sh }, g);
+      el('circle', { cx: 0, cy: -28, r: 2, fill: sh }, g);
+      if (s.dots) [[-9, -19], [2, -22], [-2, -14]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 1.3, fill: '#fff', opacity: .9 }, g));
+    }
+  }
+}
+// 回傳角色的 SVG 字串；feet=有腳（走路、跑步）
+function critter(spec, o = {}) {
+  const g = el('g');
+  if (o.feet) {
+    const fc = mixHex(spec.fur || SPC[spec.sp], '#8a6a58', .22);
+    el('ellipse', { class: o.still ? '' : 'ft1', cx: -18, cy: 47, rx: 13, ry: 7.5, fill: fc }, g);
+    el('ellipse', { class: o.still ? '' : 'ft2', cx: 18, cy: 47, rx: 13, ry: 7.5, fill: fc }, g);
+  }
+  drawCritter(g, Object.assign({}, spec, o.face ? { face: o.face } : {}), o.bust);
+  return g.innerHTML;
+}
+const at = (x, y, sc, inner, cls = '') => `<g transform="translate(${x},${y}) scale(${sc})"><g class="${cls}">${inner}</g></g>`;
+function friend(o = {}) {
+  const sp = o.sp || pick(FRIEND_SP);
+  return { sp, fur: SPC[sp], col: o.col || pick(SCARF), dots: true, mask: false, veg: false, hat: o.hat !== undefined ? o.hat : (HAT_OK[sp] && Math.random() < .5 ? pick(['beanie', 'cap']) : null), face: o.face || 'n' };
+}
+/* 道具 */
+const brushP = (x, y, r, c = RED) => `<g transform="translate(${x},${y}) rotate(${r})"><line x1="0" y1="0" x2="0" y2="-44" stroke="#c99572" stroke-width="6" stroke-linecap="round"/><rect x="-4.5" y="-52" width="9" height="9" rx="2" fill="#b8bcc4"/><path d="M-5.5 -51 Q0 -72 5.5 -51 Z" fill="${c}"/></g>`;
+const paletteP = (x, y, r = 0) => `<g transform="translate(${x},${y}) rotate(${r})"><path d="M-34 0 Q-36 -24 -6 -26 Q30 -28 34 -4 Q36 14 14 14 Q4 14 4 22 Q2 30 -14 26 Q-34 20 -34 0 Z" fill="#e8c9a0"/><circle cx="-14" cy="8" r="5.5" fill="#c9a77e"/>${[['#e3413b', -18, -12], ['#f2c94c', -2, -16], ['#5aa6e6', 14, -12], ['#7cc576', 22, 0]].map(([c, a, b]) => `<circle cx="${a}" cy="${b}" r="6" fill="${c}"/>`).join('')}</g>`;
+const flashP = (x, y, r, beam = 140) => `<g transform="translate(${x},${y}) rotate(${r})"><path d="M0 -8 L${beam} -46 L${beam} 46 L0 8 Z" fill="#fff2b8" opacity=".22"/><rect x="-26" y="-7" width="30" height="14" rx="5" fill="#5f6b86"/><rect x="2" y="-10" width="9" height="20" rx="3" fill="#f2c94c"/></g>`;
+const sparkle = (x, y, r, c = '#f6d98a', d = 0) => `<g transform="translate(${x},${y})"><path class="twk" style="animation-delay:${d}s" d="M0 ${-r} Q${r * .18} ${-r * .18} ${r} 0 Q${r * .18} ${r * .18} 0 ${r} Q${-r * .18} ${r * .18} ${-r} 0 Q${-r * .18} ${-r * .18} 0 ${-r} Z" fill="${c}"/></g>`;
+const starPath = (x, y, r1, r2) => { const p = []; for (let k = 0; k < 10; k++) { const r = k % 2 ? r2 : r1, a = (k * 36 - 90) * Math.PI / 180; p.push((x + Math.cos(a) * r).toFixed(1) + ',' + (y + Math.sin(a) * r).toFixed(1)); } return p.join(' '); };
+const starSvg = (on, sz = 22) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle"><polygon points="${starPath(12, 12.5, 11, 5)}" fill="${on ? '#f6c94c' : '#e2d3c4'}" stroke="${on ? '#d9a52b' : '#cdb8a4'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const starsRow = (n, sz) => [0, 1, 2, 3, 4].map(k => starSvg(k < n, sz)).join('');
+/* 玩家畫作縮圖（存進存檔） */
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const DG = { L: [44, 33], P: [33, 44], S: [38, 38] };
+const uCols = p => p.cols.concat(['#ffffff', '#2b2730', '#fbf8f1']);
+function encodeDrawing(p, src) {
+  const [w, h] = DG[p.o], d = SCORE.down(src, w, h), U = uCols(p).map(hex2rgb);
+  const near = (r, g, b, list) => { let bi = 0, bd = 1e9; list.forEach((u, k) => { const q = U[u], e = (q[0] - r) ** 2 + (q[1] - g) ** 2 + (q[2] - b) ** 2; if (e < bd) { bd = e; bi = k; } }); return bi; };
+  const all = U.map((_, k) => k), cnt = U.map(() => 0), idx = [];
+  for (let i = 0; i < d.length; i += 4) { const k = near(d[i], d[i + 1], d[i + 2], all); idx.push(k); cnt[k]++; }
+  const keep = all.filter(k => cnt[k]).sort((a, b) => cnt[b] - cnt[a]).slice(0, 16);
+  const px = idx.map(k => { let j = keep.indexOf(k); if (j < 0) { const q = U[k]; j = near(q[0], q[1], q[2], keep); } return j; });
+  let bin = ''; for (let i = 0; i < px.length; i += 2) bin += String.fromCharCode(px[i] << 4 | (px[i + 1] || 0));
+  return keep.map(k => B64[k]).join('') + '.' + btoa(bin).replace(/=+$/, '');
+}
+const drawCache = {};
+function drawingURL(i) {
+  const str = SAVE.d[i]; if (!str) return '';
+  if (drawCache[i] && drawCache[i][0] === str) return drawCache[i][1];
+  const p = ART[i], [w, h] = DG[p.o], U = uCols(p);
+  const [pc, b] = str.split('.');
+  const pal = [...(pc || '')].map(ch => hex2rgb(U[B64.indexOf(ch)] || '#fbf8f1'));
+  let bin; try { bin = atob(b || ''); } catch (e) { return ''; }
+  if (!pal.length) return '';
+  const c = SCORE.mk(w, h), x = c.getContext('2d'), im = x.createImageData(w, h);
+  for (let k = 0; k < w * h; k++) { const v = bin.charCodeAt(k >> 1) || 0, j = k & 1 ? v & 15 : v >> 4, col = pal[j] || pal[0]; im.data[k * 4] = col[0]; im.data[k * 4 + 1] = col[1]; im.data[k * 4 + 2] = col[2]; im.data[k * 4 + 3] = 255; }
+  x.putImageData(im, 0, 0);
+  const big = SCORE.mk(w * 5, h * 5), bx = big.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(c, 0, 0, w * 5, h * 5);
+  const url = big.toDataURL('image/png'); drawCache[i] = [str, url]; return url;
+}
+// 畫框（HTML）：p=名畫，w/h=畫面大小
+function fitBox(p, mw, mh) { const k = Math.min(mw / p.w, mh / p.h); return [Math.round(p.w * k), Math.round(p.h * k)]; }
+function frameHTML(src, x, y, w, h, pad = 9, cls = '', inner = '') {
+  return `<div class="gframe ${cls}" style="left:${x - pad}px;top:${y - pad}px;width:${w + pad * 2}px;height:${h + pad * 2}px;padding:${pad}px"><div class="in">${src ? `<img src="${src}" alt="">` : ''}${inner}</div></div>`;
+}
+// 畫框（SVG）
+function frameSVG(p, x, y, w, h, pad = 8, img) {
+  return `<rect x="${x - pad}" y="${y - pad + 6}" width="${w + pad * 2}" height="${h + pad * 2}" rx="4" fill="#000" opacity=".25"/>` +
+    `<rect x="${x - pad}" y="${y - pad}" width="${w + pad * 2}" height="${h + pad * 2}" rx="4" fill="#d6a94f"/>` +
+    `<rect x="${x - pad + 3}" y="${y - pad + 3}" width="${w + pad * 2 - 6}" height="${h + pad * 2 - 6}" rx="2" fill="#f2d283"/>` +
+    `<image href="${img || p.url}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+}
+
+/* ========== 版面縮放：只調整背景空白處 ========== */
+const stage = $('#stage'), wrap = $('#wrap');
+function fit() {
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  const k = Math.min(W / 540, H / 960);
+  stage.style.transform = `translate(-50%,-50%) scale(${k})`;
+}
+addEventListener('resize', fit); fit();
+const BODY_BG = { home: '#4a2630', story: '#1d1a28', gallery: '#4a2630', play: '#1d1a28', certs: '#4a2630' };
+function setScreen(id) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+  closePop();
+  document.body.style.background = BODY_BG[id] || '#4a2630';
+  G.screen = id;
+}
+let G = { screen: 'home' };
+
+/* ========== 提示、彈出視窗 ========== */
+let toastN = 0;
+function toast(text, color = '#e0846c', ms = 1800) {
+  const d = document.createElement('div');
+  d.className = 'toast bpop'; d.style.setProperty('--c', color);
+  d.style.top = (250 + (toastN++ % 3) * 62) + 'px';
+  d.textContent = text;
+  $('#toastL').appendChild(d);
+  setTimeout(() => { d.style.opacity = 0; setTimeout(() => { d.remove(); toastN = Math.max(0, toastN - 1); }, 320); }, ms);
+}
+function openPop(html, onDim) {
+  const p = $('#pop');
+  p.innerHTML = `<div class="modal fadein"></div>${html}`;
+  p.firstChild.addEventListener('click', e => { e.stopPropagation(); if (onDim) onDim(); });
+  return p;
+}
+function closePop() { $('#pop').innerHTML = ''; }
+function on(id, fn) { const e = document.getElementById(id); if (e) e.addEventListener('click', ev => { ev.stopPropagation(); unlockAudio(); sfx.click(); fn(ev); }); }
+function btn(id, label, x, y, w, h, c, s, txt = '#fff', fs) {
+  return `<button class="pbtn" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--c:${c};--s:${s};color:${txt};font-size:${fs || (h > 64 ? 28 : 22)}px">${label}</button>`;
+}
+/* 音樂／音效開關 */
+function audioIcon(kind) {
+  const onx = kind === 'music' ? musicOn() : sfxOn(), ink = '#6b4a3a';
+  const body = kind === 'music'
+    ? `<path d="M-4 7 L-4 -9 L8 -11 L8 4" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="-7" cy="7" rx="4" ry="3.2" fill="${ink}"/><ellipse cx="5" cy="4.5" rx="4" ry="3.2" fill="${ink}"/>`
+    : `<path d="M-10 -4 L-5 -4 L1 -9 L1 9 L-5 4 L-10 4 Z" fill="${ink}"/><path d="M5 -5 Q9 0 5 5 M8 -8 Q14 0 8 8" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
+  return `<svg viewBox="-25 -25 50 50" width="50" height="50"><circle r="19" fill="${onx ? '#f6c94c' : '#e2d3c4'}"/>${body}${onx ? '' : '<line x1="-12" y1="-12" x2="12" y2="12" stroke="#d9534f" stroke-width="3.5" stroke-linecap="round"/>'}</svg>`;
+}
+function audioBtns(x, y) {
+  return `<button class="ibtn" data-au="music" style="left:${x}px;top:${y}px">${audioIcon('music')}</button><button class="ibtn" data-au="sfx" style="left:${x + 54}px;top:${y}px">${audioIcon('sfx')}</button>`;
+}
+function bindAudio(root) {
+  root.querySelectorAll('[data-au]').forEach(b => b.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault();
+    const kind = b.dataset.au, i = kind === 'music' ? 0 : 1;
+    SAVE.a[i] = SAVE.a[i] ? 0 : 1; persist();
+    document.querySelectorAll(`[data-au="${kind}"]`).forEach(x => x.innerHTML = audioIcon(kind));
+    unlockAudio();
+    if (kind === 'sfx' && sfxOn()) sfx.click();
+  }));
+}
+const backIcon = `<svg viewBox="-25 -25 50 50" width="50" height="50"><circle r="21" fill="#fffaf3" stroke="#ecd9c4" stroke-width="2.5"/><path d="M4 -9 L-5 0 L4 9" fill="none" stroke="#6b4a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const closeIcon = `<svg viewBox="-25 -25 50 50" width="50" height="50"><circle r="21" fill="#fffaf3" stroke="#ecd9c4" stroke-width="2.5"/><path d="M-7 -7 L7 7 M7 -7 L-7 7" fill="none" stroke="#6b4a3a" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+/* ========== 首頁 ========== */
+function showHome() {
+  setScreen('home'); setMusic('menu');
+  const half = Math.ceil(N / 2);
+  const row = (list, y, cls) => {
+    const items = list.map(p => { const [w, h] = fitBox(p, 170, 118); return `<div class="mitem" style="width:${w + 18}px"><div class="lamp"></div><div class="gframe" style="width:${w + 18}px;height:${h + 18}px"><div class="in"><img src="${p.url}" alt=""></div></div></div>`; }).join('');
+    return `<div class="mrow" style="top:${y}px"><div class="mtrack ${cls}">${items}${items}</div></div>`;
+  };
+  const got = SAVE.c.filter(Boolean).length;
+  $('#home').innerHTML = `
+    <div class="bgfill wallM"></div>
+    <div class="floorW" style="top:700px"></div>
+    <div class="abs" style="left:-900px;right:-900px;top:212px;height:368px;background:linear-gradient(#3e1f28,#4a2630 30%,#4a2630 70%,#3e1f28)"></div>
+    ${row(ART.slice(0, half), 222, '')}${row(ART.slice(half), 404, 'r')}
+    <div class="plaque" style="left:48px;top:62px;width:444px;height:146px"><div>
+      <div class="abs" style="left:10px;top:10px;right:10px;bottom:10px;border:2px dashed #f0c6b6;border-radius:12px"></div>
+      <div class="abs" style="left:0;width:428px;top:20px;text-align:center;font-size:50px;font-weight:900;letter-spacing:5px;color:#6b3a3a">玫瑰金美術館</div>
+      <div class="abs" style="left:122px;top:86px;width:184px;height:36px;border-radius:18px;background:#c9605a;color:#fff;font-size:19px;font-weight:900;letter-spacing:4px;text-align:center;line-height:36px">全都是贗品</div>
+    </div></div>
+    <svg class="abs" style="left:0;top:560px" width="540" height="200" viewBox="0 0 540 200">
+      <ellipse cx="270" cy="186" rx="230" ry="10" fill="#000" opacity=".18"/>
+      <path d="M240 190 L262 60 M300 190 L278 60 M270 190 L270 120" stroke="#9a6a42" stroke-width="7" stroke-linecap="round"/>
+      ${frameSVG(ART[2], 240, 66, 60, 80, 6)}
+      <rect x="226" y="150" width="88" height="9" rx="4" fill="#9a6a42"/>
+      ${at(130, 154, .78, critter(MOUSE, { feet: 1, still: 1 }) + brushP(30, -6, 30, '#5aa6e6'), 'bob')}
+      ${at(410, 154, .78, critter(CAT, { feet: 1, still: 1 }) + paletteP(-44, -8, -10), 'bob" style="animation-delay:-.5s')}
+      ${sparkle(64, 70, 9, '#f6d98a', 0)}${sparkle(480, 56, 11, '#f6d98a', .6)}${sparkle(200, 30, 7, '#f6d98a', 1)}
+    </svg>
+    ${btn('hStart', '開始遊戲', 70, 768, 400, 74, '#e0846c', '#a9574a')}
+    ${btn('hStory', '看動畫', 70, 862, 192, 58, '#f6c94c', '#c99a2b', '#6b4a3a')}
+    ${btn('hCert', `證書 ${got}/${CERTS.length}`, 278, 862, 192, 58, '#e8b4a8', '#b9776a', '#5a2a32')}
+    ${audioBtns(432, 6)}
+    <div class="ver" style="top:938px">${VERSION}${DEMO ? '　・　全部完成示範版' : ''}</div>`;
+  bindAudio($('#home'));
+  on('hStart', () => { if (!SAVE.i) showStory(true); else showGallery(); });
+  on('hStory', () => showStory(false));
+  on('hCert', showCertList);
+}
+
+/* ========== 開場動畫 ========== */
+const SCENES = [
+  { cap: '某天晚上，菜園的偷菜賊小鼠和小貓，<br>路過一間好大的美術館……', svg: () => {
+    let s = `<rect width="540" height="700" fill="#23264a"/>`;
+    [[40, 60], [120, 120], [200, 40], [330, 90], [420, 30], [500, 140], [80, 200], [470, 230]].forEach(([x, y], i) => s += sparkle(x, y, 5, '#f2edd6', i * .3));
+    s += `<circle cx="450" cy="90" r="40" fill="#f2edd6"/><circle cx="470" cy="80" r="40" fill="#23264a"/>`;
+    s += `<rect x="70" y="260" width="400" height="320" fill="#efe2cc"/><path d="M50 262 L270 160 L490 262 Z" fill="#e3d2b6"/><path d="M90 252 L270 178 L450 252 Z" fill="#f6ebd8"/>`;
+    s += `<text x="270" y="238" text-anchor="middle" font-size="26" font-weight="900" fill="#8a6a4a" letter-spacing="8">美術館</text>`;
+    [100, 160, 220, 300, 360, 420].forEach(x => s += `<rect x="${x}" y="272" width="22" height="290" fill="#d9c7a8"/>`);
+    s += `<rect x="236" y="430" width="68" height="132" rx="34" fill="#3a2a3e"/><rect x="50" y="562" width="440" height="20" fill="#cdb89a"/><rect x="30" y="582" width="480" height="18" fill="#bba584"/>`;
+    s += `<rect y="600" width="540" height="100" fill="#3a3550"/>`;
+    s += `<g class="walkin" style="animation-duration:2.2s">${at(150, 650, .8, critter(MOUSE, { feet: 1 }), 'run')}${at(270, 650, .8, critter(Object.assign({}, CAT, { veg: true }), { feet: 1 }) + `<g transform="translate(34,-16) rotate(-18)"><path d="M -7 -13 Q 0 -17 7 -13 L 1.5 16 Q 0 18 -1.5 16 Z" fill="#f4a14a"/><ellipse cx="0" cy="-19" rx="3.2" ry="8" fill="#7cc576"/></g>`, 'run" style="animation-delay:-.14s')}</g>`;
+    return s;
+  } },
+  { cap: '牆上掛滿了好漂亮的畫，<br>他們看得眼睛都亮了！', svg: () => {
+    let s = `<rect width="540" height="700" fill="#2e2538"/><rect y="560" width="540" height="140" fill="#3a2a2a"/>`;
+    s += `<path d="M150 0 L60 330 L250 330 Z" fill="#fff2b8" opacity=".12"/><path d="M390 0 L300 330 L490 330 Z" fill="#fff2b8" opacity=".12"/>`;
+    s += frameSVG(ART[3], 70, 110, 170, 128, 9) + frameSVG(ART[2], 330, 80, 120, 160, 9);
+    s += at(190, 640, 1.05, critter(Object.assign({}, MOUSE, { face: 's' }), { feet: 1, still: 1 }), 'bob');
+    s += at(350, 640, 1.05, critter(Object.assign({}, CAT, { face: 's' }), { feet: 1, still: 1 }), 'bob" style="animation-delay:-.4s');
+    [[120, 420, 12], [420, 400, 14], [270, 380, 10], [80, 330, 8], [470, 300, 9]].forEach(([x, y, r], i) => s += sparkle(x, y, r, '#f6d98a', i * .25));
+    return s;
+  } },
+  { cap: '「要是菜園的朋友們，<br>也能看到這些畫就好了……」', svg: () => {
+    let s = `<rect width="540" height="700" fill="#2e2538"/><rect y="560" width="540" height="140" fill="#3a2a2a"/>`;
+    s += `<g class="popin">${[[270, 230, 190, 150], [150, 360, 40, 30], [110, 420, 22, 18]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fffaf3"/>`).join('')}`;
+    s += [[140, 170], [200, 120], [290, 100], [380, 140], [420, 220], [390, 310], [290, 350], [180, 320], [120, 250]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="48" fill="#fffaf3"/>`).join('');
+    s += frameSVG(ART[5], 226, 110, 90, 120, 7);
+    s += at(160, 330, .55, critter(friend({ sp: 'bunny', col: '#5aa6e6', hat: null, face: 'h' }), { feet: 1, still: 1 })) + at(270, 340, .55, critter(friend({ sp: 'frog', col: '#f2c94c', hat: null, face: 'h' }), { feet: 1, still: 1 })) + at(380, 330, .55, critter(friend({ sp: 'pig', col: '#a98bd8', hat: 'cap', face: 'h' }), { feet: 1, still: 1 }));
+    s += `</g>`;
+    s += at(110, 650, .95, critter(MOUSE, { feet: 1, still: 1 }), 'bob') + at(250, 660, .95, critter(CAT, { feet: 1, still: 1 }), 'bob" style="animation-delay:-.4s');
+    return s;
+  } },
+  { cap: '可是畫太難偷了，<br>又貴得根本買不起……', svg: () => {
+    let s = `<rect width="540" height="700" fill="#2e2538"/><rect y="560" width="540" height="140" fill="#3a2a2a"/>`;
+    s += `<g class="shake">${frameSVG(ART[7], 190, 90, 160, 213, 10)}</g>`;
+    s += `<g transform="translate(300,320) rotate(8)"><line x1="0" y1="-14" x2="-20" y2="-40" stroke="#a08572" stroke-width="2"/><rect x="-40" y="-14" width="120" height="44" rx="8" fill="#fffaf3" stroke="#d9534f" stroke-width="3"/><text x="20" y="16" text-anchor="middle" font-size="22" font-weight="900" fill="#d9534f">非賣品</text></g>`;
+    [[0, 160, 540, 260], [0, 300, 540, 200], [0, 420, 540, 470]].forEach(([a, b, c, d]) => s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#ff5a5a" stroke-width="3" opacity=".75"/>`);
+    s += at(140, 660, 1, critter(Object.assign({}, MOUSE, { face: 'c' }), { feet: 1, still: 1 })) + `<path d="M96 506 Q90 520 96 524 Q102 520 96 506 Z" fill="#9fd3f5"/>`;
+    s += at(400, 660, 1, critter(Object.assign({}, CAT, { face: 'c' }), { feet: 1, still: 1 }), 'shake');
+    return s;
+  } },
+  { cap: '「那……我們自己畫吧！」', svg: () => {
+    let s = `<rect width="540" height="700" fill="#2e2538"/><rect y="560" width="540" height="140" fill="#3a2a2a"/>`;
+    s += `<g class="popin"><circle cx="270" cy="200" r="110" fill="#f6d98a" opacity=".18"/>`;
+    for (let k = 0; k < 10; k++) { const a = k * 36 * Math.PI / 180; s += `<line x1="${270 + Math.cos(a) * 92}" y1="${190 + Math.sin(a) * 92}" x2="${270 + Math.cos(a) * 122}" y2="${190 + Math.sin(a) * 122}" stroke="#f6d98a" stroke-width="7" stroke-linecap="round"/>`; }
+    s += `<circle cx="270" cy="182" r="62" fill="#ffe27a"/><rect x="246" y="236" width="48" height="34" rx="8" fill="#b8bcc4"/><rect x="252" y="270" width="36" height="10" rx="5" fill="#8a8f99"/>`;
+    s += `<circle cx="258" cy="182" r="3.4" fill="${INK}"/><circle cx="282" cy="182" r="3.4" fill="${INK}"/><path d="M264 192 q6 5 12 0" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="248" cy="190" rx="5" ry="3" fill="#f7a9a0"/><ellipse cx="292" cy="190" rx="5" ry="3" fill="#f7a9a0"/></g>`;
+    s += at(180, 640, 1.05, critter(Object.assign({}, MOUSE, { face: 'h' }), { feet: 1, still: 1 }) + brushP(40, -40, 20, '#5aa6e6'), 'bob');
+    s += at(360, 640, 1.05, critter(Object.assign({}, CAT, { face: 'h' }), { feet: 1, still: 1 }) + brushP(-40, -40, -20, '#f2c94c'), 'bob" style="animation-delay:-.4s');
+    return s;
+  } },
+  { cap: '每天半夜溜進美術館記住名畫，<br>天亮前趕回家，趁還記得把它畫下來。', svg: () => {
+    let s = `<rect width="540" height="700" fill="#fdf3e7"/><rect y="560" width="540" height="140" fill="#e8cfae"/>`;
+    s += `<rect x="370" y="70" width="130" height="150" rx="12" fill="#ffd9b8"/><circle cx="435" cy="175" r="28" fill="#f6a06a"/><path d="M370 145 H500 M435 70 V220" stroke="#c9a27a" stroke-width="7"/><rect x="370" y="70" width="130" height="150" rx="12" fill="none" stroke="#c9a27a" stroke-width="7"/>`;
+    s += `<path d="M190 600 L230 160 M330 600 L290 160 M260 600 L260 420" stroke="#9a6a42" stroke-width="9" stroke-linecap="round"/>`;
+    s += `<rect x="150" y="150" width="220" height="166" fill="#fbf8f1" stroke="#e7d5bd" stroke-width="4"/><clipPath id="revealC"><rect x="150" y="150" width="0" height="166"><animate attributeName="width" from="0" to="220" dur="3.2s" fill="freeze"/></rect></clipPath>`;
+    s += `<image href="${ART[3].url}" x="150" y="150" width="220" height="166" clip-path="url(#revealC)" preserveAspectRatio="none"/><rect x="140" y="316" width="240" height="12" rx="5" fill="#9a6a42"/>`;
+    s += at(110, 640, 1, critter(MOUSE, { feet: 1, still: 1 }) + `<g class="wave">${brushP(36, -40, 40, '#5aa6e6')}</g>`);
+    s += at(430, 640, 1, critter(CAT, { feet: 1, still: 1 }) + paletteP(-58, -30, -12), 'bob');
+    return s;
+  } },
+  { cap: '全都是贗品的「玫瑰金美術館」開張了！<br>畫得越像，才不會被識破喔！', svg: () => {
+    let s = `<rect width="540" height="700" fill="#bfe0f0"/><circle cx="460" cy="80" r="40" fill="#ffe08a"/><rect y="560" width="540" height="140" fill="#cfe8b4"/>`;
+    s += `<rect x="80" y="220" width="380" height="340" fill="#fffaf3"/><path d="M60 222 L270 120 L480 222 Z" fill="#e8b4a8"/><path d="M100 212 L270 136 L440 212 Z" fill="#f6d4c5"/>`;
+    s += `<rect x="130" y="236" width="280" height="48" rx="10" fill="#c9605a"/><text x="270" y="270" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" letter-spacing="4">玫瑰金美術館</text>`;
+    s += `<rect x="226" y="400" width="88" height="160" rx="44" fill="#8f5248"/>` + frameSVG(ART[2], 120, 320, 54, 72, 6) + frameSVG(ART[3], 352, 330, 80, 60, 6);
+    [[120, 120, '#f39a4c'], [80, 170, '#5aa6e6'], [470, 200, '#ef8db0']].forEach(([x, y, c], i) => s += `<g class="float" style="animation-delay:${-i * .7}s"><line x1="${x}" y1="${y + 26}" x2="${x}" y2="${y + 80}" stroke="#a08572" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="20" ry="25" fill="${c}"/></g>`);
+    s += `<g class="walkin" style="animation-duration:2.6s">`;
+    ['bunny', 'chick', 'bear', 'frog', 'pig'].forEach((sp, i) => s += at(330 + i * 70, 660, .6, critter(friend({ sp, col: SCARF[i], face: 'h' }), { feet: 1 }), 'run" style="animation-delay:' + (-i * .1) + 's'));
+    s += `</g>` + at(120, 660, .7, critter(MOUSE, { feet: 1, still: 1 }), 'bob') + at(210, 660, .7, critter(CAT, { feet: 1, still: 1 }), 'bob" style="animation-delay:-.4s');
+    return s;
+  } },
+];
+function showStory(first) {
+  setScreen('story'); setMusic('night');
+  let k = 0, timer = null;
+  const root = $('#story');
+  root.innerHTML = `<div class="bgfill" style="background:#1d1a28"></div>
+    <svg id="stSvg" class="abs" style="left:0;top:30px" width="540" height="700" viewBox="0 0 540 700"></svg>
+    <div class="card" id="stCap" style="left:28px;top:752px;width:484px;height:118px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:21px;font-weight:900;line-height:1.55;padding:0 16px"></div>
+    <div class="abs" id="stDots" style="left:0;width:540px;top:896px;text-align:center"></div>
+    <button class="pbtn" id="stSkip" style="left:420px;top:44px;width:100px;height:44px;--c:rgba(255,250,243,.9);--s:rgba(0,0,0,.25);color:#6b4a3a;font-size:18px">略過</button>`;
+  const end = () => {
+    clearTimeout(timer);
+    if (G.screen !== 'story') return;
+    if (first) { SAVE.i = 1; persist(); showGallery(); } else showHome();
+  };
+  const show = () => {
+    clearTimeout(timer);
+    if (G.screen !== 'story') return;
+    if (k >= SCENES.length) return end();
+    $('#stSvg').innerHTML = `<g class="fadein">${SCENES[k].svg()}</g>`;
+    $('#stCap').innerHTML = `<span class="fadein">${SCENES[k].cap}</span>`;
+    $('#stDots').innerHTML = SCENES.map((s, i) => `<span style="display:inline-block;width:${i === k ? 26 : 10}px;height:10px;border-radius:5px;margin:0 4px;background:${i === k ? '#e8b4a8' : '#5a4a5e'}"></span>`).join('');
+    sfx.pop();
+    timer = setTimeout(() => { k++; show(); }, k === SCENES.length - 1 ? 6500 : 5200);
+  };
+  root.onclick = e => { if (e.target.id === 'stSkip') return; unlockAudio(); k++; show(); };
+  on('stSkip', end);
+  show();
+}
+
+/* ========== 展覽廳（關卡） ========== */
+const CELL_W = 172, CELL_H = 286;
+function showGallery(scrollTo) {
+  setScreen('gallery'); setMusic('menu');
+  const cur = curIdx(), nc = nCleared();
+  let cells = '';
+  ART.forEach((p, i) => {
+    const r = Math.floor(i / 3), c = i % 3;
+    const x0 = 12 + c * CELL_W, y0 = 18 + r * CELL_H;
+    const open = i <= cur;
+    const [w, h] = open ? fitBox(p, 132, 132) : (p.o === 'L' ? [132, 99] : p.o === 'P' ? [99, 132] : [118, 118]);
+    const fx = x0 + (CELL_W - w) / 2, fy = y0 + 40 + (140 - h) / 2;
+    cells += `<div class="lamp" style="left:${x0 + CELL_W / 2}px;top:${y0 + 18}px;margin-left:-23px"></div>`;
+    cells += open
+      ? frameHTML(p.url, fx, fy, w, h, 8, i === cur ? 'pulse' : '')
+      : frameHTML('', fx, fy, w, h, 8, '', `<div style="position:absolute;inset:0;background:#1c1a1e;color:#fff;font-size:58px;font-weight:900;display:flex;align-items:center;justify-content:center">?</div>`);
+    cells += `<div class="plate" style="left:${x0 + 10}px;top:${y0 + 196}px;width:${CELL_W - 20}px;padding:5px 4px;font-size:${open && p.n.length > 7 ? 12 : 14}px;line-height:1.25">
+      <div style="font-size:11px;color:#a07a4a">No.${i + 1}</div>${open ? p.n : '?????'}</div>`;
+    if (cleared(i)) cells += `<svg class="abs" style="left:${x0 + CELL_W - 34}px;top:${y0 + 186}px;pointer-events:none" width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#e0846c"/><g transform="translate(13,13) rotate(40)"><rect x="-2.2" y="-8" width="4.4" height="10" rx="1.5" fill="#fffaf3"/><path d="M-2.6 2 Q0 9 2.6 2 Z" fill="#fffaf3"/></g></svg>`;
+    if (cleared(i)) cells += `<div class="abs" style="left:${x0}px;width:${CELL_W}px;top:${y0 + 252}px;text-align:center">${starsRow(starsOf(best(i)), 20)}</div>`;
+    if (i === cur) cells += `<svg class="abs" style="left:${fx + w - 34}px;top:${fy - 52}px;pointer-events:none" width="80" height="70" viewBox="-40 -60 80 70">${at(0, 0, .38, critter(MOUSE, { bust: 1 }), 'bob')}</svg>`;
+    cells += `<div class="abs" data-lv="${i}" style="left:${x0}px;top:${y0}px;width:${CELL_W}px;height:${CELL_H - 10}px;cursor:pointer"></div>`;
+  });
+  const rows = Math.ceil(N / 3), H = 18 + rows * CELL_H + 60;
+  let rails = '';
+  for (let r = 1; r <= rows; r++) rails += `<div class="abs" style="left:0;width:540px;top:${18 + r * CELL_H - 12}px;height:6px;background:#6b3a44;box-shadow:0 2px 0 #3a1d25"></div>`;
+  $('#gallery').innerHTML = `
+    <div class="bgfill wallM"></div>
+    <div class="scroll" id="gScroll" style="left:0;top:116px;width:540px;height:844px"><div style="position:relative;height:${H}px">${rails}${cells}
+      <div class="abs" style="left:0;width:540px;top:${H - 44}px;text-align:center;color:rgba(255,236,226,.5);font-size:13px;font-weight:800">${nc >= N ? '全部的名畫都完成了，館長辛苦了' : ''}</div></div></div>
+    <div class="abs" style="left:-900px;right:-900px;top:-900px;height:1012px;background:#3a1d25;border-bottom:4px solid #c9973f"></div>
+    <button class="ibtn" id="gBack" style="left:16px;top:30px">${backIcon}</button>
+    <div class="abs" style="left:0;width:540px;top:26px;text-align:center;color:#fde8dc;font-size:28px;font-weight:900;letter-spacing:4px;pointer-events:none">展覽廳</div>
+    <div class="abs" style="left:0;width:540px;top:66px;text-align:center;color:#d9b0a4;font-size:15px;font-weight:800;pointer-events:none">已完成 ${nc} / ${N} 幅</div>
+    <div class="abs" style="right:18px;top:36px;height:36px;padding:0 14px 0 8px;border-radius:18px;background:#fffaf3;display:flex;align-items:center;gap:4px;font-weight:900;font-size:19px;color:#6b4a3a">${starSvg(true, 26)}${totalStars()}</div>`;
+  on('gBack', showHome);
+  const sc = $('#gScroll');
+  sc.querySelectorAll('[data-lv]').forEach(d => d.addEventListener('click', () => {
+    const i = +d.dataset.lv; unlockAudio(); sfx.click();
+    if (i > cur) { toast('還沒解鎖，先完成前一幅畫', '#a08572', 1400); return; }
+    showLevelPop(i);
+  }));
+  const target = scrollTo !== undefined ? scrollTo : Math.min(cur, N - 1);
+  sc.scrollTop = Math.max(0, 18 + Math.floor(target / 3) * CELL_H - 280);
+}
+const lastDrawing = {};
+function showLevelPop(i) {
+  const p = ART[i], b = best(i);
+  const has = lastDrawing[i] || drawingURL(i);
+  const [w, h] = fitBox(p, 300, 170);
+  const fx = 270 - w / 2, fy = 334 + (170 - h) / 2;
+  const fr = (src, tag) => `<div class="gframe" style="left:0;top:0;width:${w + 20}px;height:${h + 20}px;padding:10px"><div class="in"><img src="${src}" alt=""><div class="ftag">${tag}</div></div></div>`;
+  const pics = has
+    ? `<div class="flipbox" id="lpFlip" style="left:${fx - 10}px;top:${fy - 10}px;width:${w + 20}px;height:${h + 20}px"><div class="flipin"><div class="face">${fr(p.url, '原畫')}</div><div class="face back">${fr(has, '你們的贗品')}</div></div></div>
+      <div class="abs" style="left:30px;width:480px;top:${fy + h + 16}px;text-align:center;color:#b49a86;font-size:12px;font-weight:800">點一下畫作，看看你們畫的贗品</div>`
+    : frameHTML(p.url, fx, fy, w, h, 10);
+  openPop(`<div class="card mbox bpop" style="left:30px;top:150px;width:480px;height:640px"></div>
+    <div class="mbox" style="left:30px;top:150px;width:480px;text-align:center">
+      <div style="margin-top:28px;font-size:15px;font-weight:800;color:#a08572">No.${i + 1}</div>
+      <div style="font-size:${p.n.length > 7 ? 28 : 34}px;font-weight:900;color:#6b4a3a;margin-top:2px">${p.n}</div>
+      <div style="font-size:13px;font-weight:800;color:#b49a86;margin-top:4px">${p.en}</div>
+      <div style="font-size:15px;font-weight:800;color:#a08572;margin-top:6px">${p.a}　${p.y}</div>
+    </div>
+    <div class="mbox" style="left:0;top:0">${pics}</div>
+    <div class="mbox" style="left:30px;top:548px;width:480px;text-align:center;font-weight:900;color:#6b4a3a;font-size:16px">${b ? `${starsRow(starsOf(b), 26)}<div style="margin-top:4px">最高 ${b} 分</div>` : '<div style="color:#b49a86">還沒畫過這幅畫</div>'}</div>
+    <div class="mbox" style="left:0;top:0">${btn('lpGo', '潛入美術館', 70, 636, 260, 66, '#e0846c', '#a9574a', '#fff', 24)}${btn('lpNo', '取消', 346, 636, 124, 66, '#f1e4d6', '#dcc8b3', '#a08572')}</div>`, closePop);
+  if (has) { const fb = $('#lpFlip'); if (fb) fb.addEventListener('click', () => { unlockAudio(); fb.classList.toggle('fl'); sfx.pop(); }); }
+  on('lpGo', () => startLevel(i));
+  on('lpNo', closePop);
+}
+
+/* ========== 關卡：半夜觀察 → 跑回家 → 作畫 → 展示 ========== */
+const obsTime = i => 15 + Math.floor(i / 10) * 2;
+const drawTime = i => 90 + Math.floor(i / 10) * 15;
+const CV_BOX = { L: [480, 360, 112], P: [330, 440, 106], S: [410, 410, 110] };
+function startLevel(i) {
+  closePop();
+  const p = ART[i];
+  const [dw, dh] = CV_BOX[p.o];
+  const cw = p.w * 2, ch = p.h * 2;
+  G = { screen: 'play', lv: i, p, phase: 'observe', t: 0, dur: obsTime(i), paused: false, cw, ch, run: (G.run || 0) + 1 };
+  G.refP = SCORE.prepare(p, cw, ch).then(r => G.ref = r).catch(() => null);
+  setScreen('play');
+  observe();
+}
+function quitAsk() {
+  if (G.screen !== 'play' || G.paused) return;
+  G.paused = true; music.duck = .3; musicSync();
+  openPop(`<div class="card mbox bpop" style="left:70px;top:330px;width:400px;height:270px"></div>
+    <div class="mbox" style="left:70px;top:374px;width:400px;text-align:center;font-size:26px;font-weight:900;color:#6b4a3a">要放棄這幅畫嗎？</div>
+    <div class="mbox" style="left:70px;top:418px;width:400px;text-align:center;font-size:15px;font-weight:800;color:#a08572">剛剛記住的畫面會忘光光喔</div>
+    <div class="mbox" style="left:0;top:0">${btn('qGo', '繼續', 100, 482, 160, 62, '#e0846c', '#a9574a')}${btn('qQuit', '回展覽廳', 280, 482, 160, 62, '#f1e4d6', '#dcc8b3', '#a08572')}</div>`, () => resume());
+  const resume = () => { closePop(); G.paused = false; music.duck = 1; musicSync(); };
+  on('qGo', resume);
+  on('qQuit', () => { G.paused = false; music.duck = 1; G.phase = 'quit'; showGallery(G.lv); });
+}
+/* 1. 半夜觀察 */
+function observe() {
+  setMusic('night');
+  const p = G.p, [w, h] = fitBox(p, 430, 400), x = 270 - w / 2, y = 400 - h / 2;
+  $('#play').innerHTML = `
+    <div class="bgfill wallN" id="obsWall"></div>
+    <div class="abs" style="left:-900px;right:-900px;top:740px;bottom:-900px;background:#2b2230;border-top:8px solid #221a26"></div>
+    <svg class="abs" style="left:0;top:0;pointer-events:none" width="540" height="760" viewBox="0 0 540 760">
+      <defs><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8" stop-opacity=".32"/><stop offset="1" stop-color="#fff2b8" stop-opacity=".04"/></linearGradient></defs>
+      <path d="M250 150 L${x - 40} ${y + h + 40} L${x + w + 40} ${y + h + 40} L290 150 Z" fill="url(#cone)"/>
+      <rect x="240" y="${y - 34}" width="60" height="10" rx="5" fill="#c9973f"/>
+    </svg>
+    ${frameHTML(p.url, x, y, w, h, 12)}
+    <div class="plate" style="left:150px;width:240px;top:${y + h + 26}px;padding:6px 4px;font-size:${p.n.length > 7 ? 15 : 18}px">${p.n}<div style="font-size:11px;color:#a07a4a;margin-top:2px">${p.a}</div></div>
+    <button class="ibtn" id="pQuit" style="left:14px;top:30px">${closeIcon}</button>
+    <svg class="abs" style="left:74px;top:30px" width="390" height="60" viewBox="0 0 390 60">
+      <rect x="40" y="18" width="310" height="24" rx="12" fill="#2a2440"/>
+      <rect id="dawnFill" x="40" y="18" width="0" height="24" rx="12" fill="#f0a77a"/>
+      <circle cx="22" cy="30" r="16" fill="#f2edd6"/><circle cx="30" cy="25" r="14" fill="#1d1a28"/>
+      <circle cx="368" cy="30" r="13" fill="#f6c94c"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${368 + Math.cos(a * Math.PI / 180) * 17}" y1="${30 + Math.sin(a * Math.PI / 180) * 17}" x2="${368 + Math.cos(a * Math.PI / 180) * 21}" y2="${30 + Math.sin(a * Math.PI / 180) * 21}" stroke="#f6c94c" stroke-width="3" stroke-linecap="round"/>`).join('')}
+    </svg>
+    <div class="abs" id="obsSec" style="left:0;width:540px;top:96px;text-align:center;color:#fde8dc;font-size:17px;font-weight:900">天亮前要記住這幅畫</div>
+    <svg class="abs" style="left:0;top:640px;pointer-events:none" width="540" height="200" viewBox="0 0 540 200">
+      <ellipse cx="76" cy="168" rx="40" ry="7" fill="#000" opacity=".25"/><ellipse cx="464" cy="168" rx="40" ry="7" fill="#000" opacity=".25"/>
+      ${at(76, 136, .62, flashP(30, -12, -52, 200) + critter(MOUSE, { feet: 1, still: 1 }), 'bob')}
+      ${at(464, 136, .62, flashP(-30, -12, -128, 200) + critter(CAT, { feet: 1, still: 1 }), 'bob" style="animation-delay:-.4s')}
+    </svg>
+    ${btn('obsDone', '記住了！', 150, 866, 240, 64, '#e0846c', '#a9574a')}
+    <div class="abs" id="dawnFx" style="left:-900px;right:-900px;top:-900px;bottom:-900px;background:linear-gradient(#f7b48a,#fde2c4);opacity:0;pointer-events:none;transition:opacity 1s"></div>
+    <div class="abs" id="dawnTxt" style="left:0;width:540px;top:420px;text-align:center;font-size:40px;font-weight:900;color:#a9574a;opacity:0;transition:opacity .4s;pointer-events:none">天亮了！快溜回家！</div>`;
+  on('pQuit', quitAsk);
+  on('obsDone', () => { if (G.phase === 'observe') endObserve(); });
+  G.phase = 'observe'; G.t = 0; G.dur = obsTime(G.lv); G.lastSec = -1;
+}
+function endObserve() {
+  G.phase = 'dawn';
+  const run = G.run;
+  sfx.dawn();
+  $('#dawnFx').style.opacity = .92; $('#dawnTxt').style.opacity = 1;
+  setTimeout(() => { if (G.run === run && G.phase === 'dawn') runHome(); }, 1500);
+}
+/* 2. 跑回家 */
+function runHome() {
+  G.phase = 'run'; setMusic(null);
+  const run = G.run;
+  $('#play').innerHTML = `<div class="bgfill" style="background:#fde2c4"></div>
+    <svg class="abs" style="left:0;top:0" width="540" height="960" viewBox="0 0 540 960">
+      <defs><linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c7e8"/><stop offset=".6" stop-color="#f7c3a8"/><stop offset="1" stop-color="#fde2c4"/></linearGradient></defs>
+      <rect x="-900" y="-900" width="2340" height="1600" fill="url(#dawnSky)"/>
+      <circle cx="270" cy="560" r="70" fill="#f6a06a"><animate attributeName="cy" from="600" to="450" dur="3s" fill="freeze"/></circle>
+      <path d="M-900 560 Q100 520 270 545 Q420 520 1440 560 V1900 H-900 Z" fill="#b9dba0"/>
+      <rect x="-900" y="640" width="2340" height="120" fill="#d9c3a8"/><path d="M-900 700 H1440" stroke="#fffaf3" stroke-width="6" stroke-dasharray="40 30"/>
+      <rect x="-900" y="760" width="2340" height="1200" fill="#cfe8b4"/>
+      <g transform="translate(-30,0)"><rect x="20" y="430" width="150" height="210" fill="#efe2cc"/><path d="M10 432 L95 380 L180 432 Z" fill="#e3d2b6"/>${[34, 70, 106, 142].map(x => `<rect x="${x}" y="444" width="14" height="190" fill="#d9c7a8"/>`).join('')}</g>
+      <g transform="translate(400,0)"><rect x="0" y="500" width="130" height="140" fill="#fffaf3"/><path d="M-14 504 L65 440 L144 504 Z" fill="#e8b4a8"/><rect x="44" y="566" width="42" height="74" rx="21" fill="#c9605a"/><rect x="14" y="526" width="26" height="26" rx="4" fill="#bfe0f0"/><rect x="92" y="526" width="26" height="26" rx="4" fill="#bfe0f0"/></g>
+      <g style="animation:runx 2.6s linear both"><g transform="translate(0,0)">${at(60, 690, .62, critter(MOUSE, { feet: 1 }), 'run')}${at(-30, 694, .62, critter(CAT, { feet: 1 }), 'run" style="animation-delay:-.14s')}
+        ${[0, 1, 2].map(k => `<circle cx="${-80 - k * 26}" cy="${716 - k * 6}" r="${10 - k * 2}" fill="#fffaf3" opacity=".8"><animate attributeName="r" values="${10 - k * 2};${14 - k * 2};${10 - k * 2}" dur=".4s" repeatCount="indefinite"/></circle>`).join('')}</g></g>
+    </svg>
+    <div class="bubble bpop" style="left:110px;top:200px;width:320px;font-size:21px">趁還記得，快回家畫下來！</div>
+    <style>@keyframes runx { from { transform: translateX(0); } to { transform: translateX(420px); } }</style>`;
+  sfx.run();
+  setTimeout(() => { if (G.run === run && G.phase === 'run') drawPhase(); }, 2900);
+}
+/* 3. 作畫 */
+const PAPER = '#fbf8f1';
+const D = { col: '#2b2730', tool: 'brush', size: 1, undo: [], drawing: false, last: null };
+const SIZES = [5, 13, 30];
+async function drawPhase() {
+  G.phase = 'draw-wait';
+  if (!G.ref) await G.refP;
+  if (!G.ref) { toast('畫作載入失敗，請再試一次', '#d9534f'); showGallery(G.lv); return; }
+  G.phase = 'draw'; G.t = 0; G.dur = drawTime(G.lv); G.peek = 2; G.lastSec = -1;
+  setMusic('draw');
+  const p = G.p, [dw, dh, top] = CV_BOX[p.o], cx = 270 - dw / 2;
+  const pal = G.ref.pal;
+  D.col = pal[Math.floor(pal.length / 2)]; D.tool = 'brush'; D.size = 1; D.undo = [];
+  let sw = '';
+  pal.forEach((c, k) => { const r = Math.floor(k / 7), cI = k % 7, n = Math.min(7, pal.length - r * 7); const x = 270 - n * 33 + cI * 66 + 8; sw += `<button class="sw" data-col="${c}" style="left:${x}px;top:${618 + r * 66}px;background:${c}"></button>`; });
+  const brushIcon = (bw, tl, idx) => {
+    const by = 2;
+    const leaf = `M${-bw} ${by}Q${-bw * .9} ${by - tl} 0 ${by - tl - 2}Q${bw * .9} ${by - tl} ${bw} ${by}Q${bw * .5} ${by + 11} 0 ${by + 15}Q${-bw * .5} ${by + 11} ${-bw} ${by}Z`;
+    const mid = by - (tl + 2) / 2;
+    return `<g transform="translate(31,30) rotate(-35)">
+    <line x1="0" y1="${by + 15}" x2="0" y2="${by + 26}" stroke="#c99572" stroke-width="7" stroke-linecap="round"/>
+    <path d="${leaf}" fill="#ffffff"/>
+    <clipPath id="bh${idx}"><rect x="${-bw - 2}" y="${by - tl - 15}" width="${bw * 2 + 4}" height="${mid - (by - tl - 15)}"/></clipPath>
+    <path d="${leaf}" fill="currentColor" clip-path="url(#bh${idx})"/></g>`;
+  };
+  const toolIcon = {
+    s0: brushIcon(7, 11, 0), s1: brushIcon(10, 15, 1), s2: brushIcon(13, 19, 2),
+    fill: `<path d="M18 30 L32 16 L46 30 L32 44 Z" fill="#b8bcc4"/><path d="M18 30 L46 30 L32 44 Z" fill="currentColor"/><path d="M46 34 Q50 42 46 46 Q42 42 46 34 Z" fill="currentColor"/>`,
+    erase: `<g transform="rotate(-35 31 31)"><rect x="17" y="22" width="28" height="18" rx="4" fill="#f5a8c2"/><rect x="17" y="22" width="11" height="18" rx="3" fill="#fffaf3" stroke="#e8c0cc" stroke-width="2"/></g>`,
+    undo: `<path d="M22 28 Q30 18 40 24 Q48 30 42 40" fill="none" stroke="#6b4a3a" stroke-width="4" stroke-linecap="round"/><path d="M16.4 35 L21.2 21 L29 27.2 Z" fill="#6b4a3a"/>`,
+    clear: `<rect x="20" y="20" width="22" height="26" rx="3" fill="none" stroke="#6b4a3a" stroke-width="3.5"/><path d="M16 20 H46 M27 14 H35" stroke="#6b4a3a" stroke-width="3.5" stroke-linecap="round"/>`,
+  };
+  const tools = ['s0', 's1', 's2', 'fill', 'erase', 'undo', 'clear'];
+  const tb = tools.map((t, k) => `<button class="tool" data-t="${t}" style="left:${30 + k * 70}px;top:770px;color:${D.col}"><svg viewBox="0 0 62 62">${toolIcon[t]}</svg></button>`).join('');
+  $('#play').innerHTML = `
+    <div class="bgfill wallC"></div>
+    <svg class="abs" style="left:0;top:0" width="540" height="600" viewBox="0 0 540 600">
+      <path d="M${270 - dw * .32} 600 L${270 - dw * .2} ${top - 30} M${270 + dw * .32} 600 L${270 + dw * .2} ${top - 30} M270 600 L270 ${top + dh}" stroke="#b98a5e" stroke-width="12" stroke-linecap="round"/>
+      <rect x="${cx - 18}" y="${top + dh + 8}" width="${dw + 36}" height="16" rx="6" fill="#a8774a"/>
+    </svg>
+    <canvas id="cv" width="${G.cw}" height="${G.ch}" style="left:${cx}px;top:${top}px;width:${dw}px;height:${dh}px"></canvas>
+    <img id="peekImg" src="${p.url}" alt="" style="left:${cx}px;top:${top}px;width:${dw}px;height:${dh}px">
+    <div class="card" style="left:14px;top:596px;width:512px;height:350px;box-shadow:0 8px 0 #ecd9c4"></div>
+    <svg class="abs" style="left:24px;top:604px;pointer-events:none" width="492" height="150" viewBox="0 0 492 150"><path d="M10 70 Q6 10 120 8 L380 8 Q486 10 482 70 Q480 140 380 142 L120 142 Q12 140 10 70 Z" fill="#f3dfc2"/></svg>
+    ${sw}${tb}
+    ${btn('dDone', '畫好了，送去展覽！', 40, 858, 460, 66, '#e0846c', '#a9574a', '#fff', 24)}
+    <button class="ibtn" id="pQuit" style="left:14px;top:26px">${closeIcon}</button>
+    <div class="abs" id="dTimer" style="left:170px;top:30px;width:200px;height:44px;border-radius:22px;background:#fffaf3;border:3px solid #ecd9c4;box-sizing:border-box;text-align:center;line-height:38px;font-size:24px;font-weight:900;color:#6b4a3a"></div>
+    <button class="pbtn" id="dPeek" style="left:392px;top:28px;width:134px;height:48px;--c:#a6dbbd;--s:#74b892;color:#3d6b54;font-size:18px"></button>
+    <div class="abs" style="left:0;width:540px;top:${top - 30}px;text-align:center;font-size:15px;font-weight:900;color:#a08572;pointer-events:none">${p.n}</div>`;
+  const cv = $('#cv'), x = cv.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = PAPER; x.fillRect(0, 0, G.cw, G.ch);
+  D.cv = cv; D.x = x;
+  bindCanvas(cv);
+  const refreshTools = () => {
+    document.querySelectorAll('.sw').forEach(b => b.classList.toggle('sel', b.dataset.col === D.col && D.tool !== 'erase'));
+    document.querySelectorAll('.tool').forEach(b => {
+      const t = b.dataset.t;
+      b.classList.toggle('sel', (t === 's' + D.size && D.tool === 'brush') || t === D.tool);
+      b.style.color = D.col;
+    });
+  };
+  document.querySelectorAll('.sw').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); unlockAudio(); D.col = b.dataset.col; if (D.tool === 'erase') D.tool = 'brush'; sfx.pick(); refreshTools(); }));
+  document.querySelectorAll('.tool').forEach(b => b.addEventListener('pointerdown', e => {
+    e.preventDefault(); unlockAudio();
+    const t = b.dataset.t;
+    if (t[0] === 's') { D.tool = 'brush'; D.size = +t[1]; sfx.click(); }
+    else if (t === 'fill' || t === 'erase') { D.tool = t; sfx.click(); }
+    else if (t === 'undo') { if (D.undo.length) { x.putImageData(D.undo.pop(), 0, 0); sfx.undo(); } }
+    else if (t === 'clear') { pushUndo(); x.fillStyle = PAPER; x.fillRect(0, 0, G.cw, G.ch); sfx.clear(); }
+    refreshTools();
+  }));
+  refreshTools();
+  const peekLbl = () => $('#dPeek').innerHTML = `<svg width="26" height="20" viewBox="0 0 26 20" style="vertical-align:-3px;margin-right:4px"><path d="M1 10 Q13 -4 25 10 Q13 24 1 10 Z" fill="#fffaf3"/><circle cx="13" cy="10" r="4.5" fill="#3d6b54"/></svg>偷看 ${G.peek}`;
+  peekLbl();
+  if (!G.peek) $('#dPeek').classList.add('dis');
+  on('dPeek', () => {
+    if (!G.peek || G.peeking) return;
+    G.peek--; G.peeking = true; peekLbl(); sfx.peek();
+    if (!G.peek) $('#dPeek').classList.add('dis');
+    const im = $('#peekImg'); im.style.opacity = 1;
+    setTimeout(() => { im.style.opacity = 0; G.peeking = false; }, 1500);
+  });
+  on('pQuit', quitAsk);
+  on('dDone', () => { if (G.phase === 'draw') submit(); });
+  updTimer();
+}
+function updTimer() {
+  const left = Math.max(0, Math.ceil(G.dur - G.t));
+  const el2 = $('#dTimer'); if (!el2) return;
+  el2.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  el2.style.color = left <= 10 ? '#d9534f' : '#6b4a3a';
+  el2.style.borderColor = left <= 10 ? '#f0a9a0' : '#ecd9c4';
+}
+function pushUndo() { try { D.undo.push(D.x.getImageData(0, 0, G.cw, G.ch)); if (D.undo.length > 12) D.undo.shift(); } catch (e) {} }
+function bindCanvas(cv) {
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width, (e.clientY - r.top) / r.height * cv.height]; };
+  let pid = null, pts = [];
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); unlockAudio();
+    if (G.phase !== 'draw' || G.paused || pid !== null) return;
+    const [px, py] = pos(e);
+    if (D.tool === 'fill') { pushUndo(); floodFill(Math.floor(px), Math.floor(py), D.col); sfx.fill(); return; }
+    pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (er) {}
+    pushUndo();
+    const x = D.x;
+    x.strokeStyle = x.fillStyle = D.tool === 'erase' ? PAPER : D.col;
+    x.lineWidth = SIZES[D.size] * (D.tool === 'erase' ? 1.6 : 1) * 2; x.lineCap = x.lineJoin = 'round';
+    x.beginPath(); x.arc(px, py, x.lineWidth / 2, 0, Math.PI * 2); x.fill();
+    pts = [[px, py]];
+  });
+  const move = e => {
+    if (e.pointerId !== pid) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    const x = D.x;
+    for (const ev of (evs.length ? evs : [e])) {
+      const q = pos(ev), l = pts[pts.length - 1];
+      if (Math.hypot(q[0] - l[0], q[1] - l[1]) < 1.5) continue;
+      pts.push(q);
+      const a = pts[pts.length - 3] || l, m1 = [(a[0] + l[0]) / 2, (a[1] + l[1]) / 2], m2 = [(l[0] + q[0]) / 2, (l[1] + q[1]) / 2];
+      x.beginPath(); x.moveTo(m1[0], m1[1]); x.quadraticCurveTo(l[0], l[1], m2[0], m2[1]); x.stroke();
+    }
+  };
+  const up = e => {
+    if (e.pointerId !== pid) return;
+    const x = D.x, l = pts[pts.length - 1], a = pts[pts.length - 2];
+    if (a) { x.beginPath(); x.moveTo((a[0] + l[0]) / 2, (a[1] + l[1]) / 2); x.lineTo(l[0], l[1]); x.stroke(); }
+    pid = null; pts = [];
+  };
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+function floodFill(sx, sy, hexc) {
+  const W = G.cw, H = G.ch, x = D.x;
+  if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
+  const img = x.getImageData(0, 0, W, H), d = img.data;
+  const [fr, fg, fb] = hex2rgb(hexc);
+  const i0 = (sy * W + sx) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+  if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 6) return;
+  const TOL = 70, seen = new Uint8Array(W * H);
+  const ok = j => { const i = j * 4; return !seen[j] && Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) <= TOL; };
+  const st = [sy * W + sx];
+  const paint = j => { const i = j * 4; d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255; seen[j] = 1; };
+  const edge = [];
+  while (st.length) {
+    let j = st.pop(); if (!ok(j)) continue;
+    const y = Math.floor(j / W); let xl = j - y * W, xr = xl;
+    while (xl > 0 && ok(y * W + xl - 1)) xl--;
+    while (xr < W - 1 && ok(y * W + xr + 1)) xr++;
+    for (let xx = xl; xx <= xr; xx++) {
+      const k = y * W + xx; paint(k);
+      if (y > 0) { const u = k - W; if (ok(u)) st.push(u); else if (!seen[u]) edge.push(u); }
+      if (y < H - 1) { const v = k + W; if (ok(v)) st.push(v); else if (!seen[v]) edge.push(v); }
+    }
+    if (xl > 0) edge.push(y * W + xl - 1);
+    if (xr < W - 1) edge.push(y * W + xr + 1);
+  }
+  // 邊緣多塗一圈，蓋掉筆畫的反鋸齒白邊
+  edge.forEach(j => { const i = j * 4; d[i] = (d[i] + fr * 2) / 3; d[i + 1] = (d[i + 1] + fg * 2) / 3; d[i + 2] = (d[i + 2] + fb * 2) / 3; });
+  x.putImageData(img, 0, 0);
+}
+/* 4. 展示與鑑定 */
+const COMMENTS = [
+  ['這是假畫吧！', '完全看不出來是哪幅', '館長在哪裡？', '好像被騙了…'],
+  ['咦？好像怪怪的', '這是名畫嗎？', '大概看得出來啦', '有點抽象…'],
+  ['嗯…還不錯喔', '好像有點不一樣？', '可愛的名畫', '看得出來是哪一幅'],
+  ['好漂亮的畫！', '顏色好舒服', '原來名畫長這樣', '想帶朋友來看'],
+  ['這一定是真跡！', '太美了，看好久', '筆觸好細膩', '我要天天來看'],
+];
+function submit() {
+  G.phase = 'show';
+  sfx.submit();
+  const score = SCORE.judge(G.ref, D.cv);
+  const data = D.cv.toDataURL('image/png');
+  lastDrawing[G.lv] = data;
+  G.score = score;
+  const prevBest = best(G.lv), wasCleared = cleared(G.lv);
+  if (score > prevBest) { SAVE.s[G.lv] = score; try { SAVE.d[G.lv] = encodeDrawing(G.p, D.cv); } catch (e) {} }
+  const pass = score >= PASS;
+  if (!pass) SAVE.f++;
+  // 證書
+  const nc = nCleared(), newC = [];
+  const conds = [nc >= 1, nc >= 10, nc >= 20, nc >= 30, score >= 90, !pass, nc >= N];
+  conds.forEach((ok, k) => { if (ok && !SAVE.c[k]) { SAVE.c[k] = todayNum(); newC.push(k); } });
+  persist();
+  G.newC = newC; G.pass = pass; G.unlockedNew = pass && !wasCleared && G.lv + 1 < N;
+  exhibit(data);
+}
+function exhibit(data) {
+  setMusic('menu');
+  const p = G.p, s = G.score, pass = G.pass, tier = s >= 85 ? 4 : s >= 70 ? 3 : s >= 55 ? 2 : s >= PASS ? 1 : 0;
+  const [w, h] = fitBox(p, 400, 320), x = 270 - w / 2, y = 100 + (320 - h) / 2;
+  const run = G.run;
+  const vis = [0, 1, 2].map(k => friend({ sp: FRIEND_SP[(G.lv + k * 2) % 6], face: tier === 0 ? 'c' : tier >= 3 ? 'h' : 'n' }));
+  const cm = COMMENTS[tier].slice().sort(() => Math.random() - .5);
+  $('#play').innerHTML = `
+    <div class="bgfill" style="background:#f3dfd3;background-image:radial-gradient(circle,#f7e8de 2.2px,transparent 2.8px);background-size:26px 26px"></div>
+    <div class="abs" style="left:-900px;right:-900px;top:560px;height:30px;background:#d9a08f;border-top:5px solid #c98a7a"></div>
+    <div class="abs" style="left:-900px;right:-900px;top:590px;bottom:-900px;background:#c9935a;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 3px,transparent 3px 80px)"></div>
+    <div class="plaque" style="left:150px;top:22px;width:240px;height:56px;padding:5px;border-radius:16px"><div style="border-radius:12px;text-align:center;line-height:46px;font-size:22px;font-weight:900;letter-spacing:3px;color:#6b3a3a">玫瑰金美術館</div></div>
+    ${frameHTML(data, x, y, w, h, 13)}
+    <div class="plate" style="left:150px;width:240px;top:${y + h + 26}px;padding:6px 4px;font-size:${p.n.length > 7 ? 15 : 18}px">《${p.n}》<div style="font-size:11px;color:#a07a4a;margin-top:2px">玫瑰金美術館 典藏</div></div>
+    <svg class="abs" style="left:0;top:600px" width="540" height="360" viewBox="0 0 540 360">
+      ${[60, 270, 480].map(x2 => `<rect x="${x2 - 5}" y="20" width="10" height="70" fill="#c9973f"/><circle cx="${x2}" cy="18" r="9" fill="#e9c77a"/>`).join('')}
+      <path d="M60 30 Q165 70 270 30 Q375 70 480 30" fill="none" stroke="#b9534a" stroke-width="8" stroke-linecap="round"/>
+      ${vis.map((v, k) => `<g class="walkin" style="animation-delay:${.2 + k * .9}s">${at(96 + k * 140, 250, .95, critter(v, { feet: 1, still: 1 }), 'bob" style="animation-delay:' + (-k * .3) + 's')}</g>`).join('')}
+      <g transform="translate(504,316)">${at(0, 0, .4, critter(Object.assign({}, CAT, { face: pass ? 'h' : 'c' }), { feet: 1, still: 1 }), 'bob')}</g>
+      <g transform="translate(462,320)">${at(0, 0, .4, critter(Object.assign({}, MOUSE, { face: pass ? 'h' : 'c' }), { feet: 1, still: 1 }), 'bob" style="animation-delay:-.3s')}</g>
+    </svg>
+    ${[0, 1, 2].map(k => `<div class="bubble bpop" style="left:${96 + k * 140 - 70}px;top:612px;width:140px;font-size:15px;animation-delay:${1.6 + k * .9}s">${cm[k]}</div>`).join('')}`;
+  [0, 1, 2].forEach(k => setTimeout(() => { if (G.run === run && G.phase === 'show') sfx.pop(); }, (1.6 + k * .9) * 1000));
+  const go = () => { if (G.run === run && G.phase === 'show') { G.phase = 'result'; showResult(data); } };
+  G.resT = setTimeout(go, 4900);
+  $('#play').onclick = () => { if (G.phase === 'show') { clearTimeout(G.resT); go(); } };
+}
+function showResult(data) {
+  $('#play').onclick = null;
+  const p = G.p, s = G.score, pass = G.pass, st = starsOf(s);
+  const [w, h] = fitBox(p, 170, 150);
+  const hasNext = G.lv + 1 < N;
+  const certBtns = G.newC.map((k, i) => `<button class="pbtn" data-cert="${k}" style="left:${270 - G.newC.length * 72 + i * 144 + 4}px;top:690px;width:136px;height:42px;--c:${CERTS[k].light};--s:${CERTS[k].color};color:#6b4a3a;font-size:15px;letter-spacing:0">${CERTS[k].t}</button>`).join('');
+  const btns = pass
+    ? (hasNext ? btn('rNext', '下一幅', 60, 776, 200, 64, '#e0846c', '#a9574a') + btn('rAgain', '再畫一次', 276, 776, 204, 64, '#f6c94c', '#c99a2b', '#6b4a3a') : btn('rAgain', '再畫一次', 60, 776, 200, 64, '#f6c94c', '#c99a2b', '#6b4a3a') + btn('rHall', '展覽廳', 276, 776, 204, 64, '#e0846c', '#a9574a'))
+    : btn('rAgain', '再畫一次', 60, 776, 200, 64, '#e0846c', '#a9574a') + btn('rHall', '展覽廳', 276, 776, 204, 64, '#f1e4d6', '#dcc8b3', '#a08572');
+  openPop(`<div class="card mbox bpop" style="left:30px;top:120px;width:480px;height:${pass && hasNext ? 820 : 760}px"></div>
+    <div class="mbox" style="left:30px;top:150px;width:480px;text-align:center;font-size:30px;font-weight:900;letter-spacing:4px;color:#6b4a3a">鑑定結果</div>
+    <div class="mbox" style="left:0;top:0">${frameHTML(p.url, 150 - w / 2, 214 + (150 - h) / 2, w, h, 8)}${frameHTML(data, 390 - w / 2, 214 + (150 - h) / 2, w, h, 8)}</div>
+    <div class="mbox" style="left:65px;width:170px;top:384px;text-align:center;font-weight:900;font-size:14px;color:#a08572">原畫</div>
+    <div class="mbox" style="left:305px;width:170px;top:384px;text-align:center;font-weight:900;font-size:14px;color:#a08572">你們的贗品</div>
+    <div class="mbox" style="left:30px;top:418px;width:480px;text-align:center;font-weight:900;color:#e0846c;font-size:72px;line-height:1"><span id="rNum">0</span><span style="font-size:26px;margin-left:4px">分</span></div>
+    <div class="mbox" id="rStars" style="left:30px;top:506px;width:480px;text-align:center">${starsRow(0, 34)}</div>
+    <div class="mbox" style="left:30px;top:556px;width:480px;text-align:center;font-size:17px;font-weight:900;color:${pass ? '#5fb27a' : '#d9534f'}">${pass ? (G.unlockedNew ? '展出成功，下一幅名畫解鎖了！' : '展出成功！') : '被動物們識破了，再試一次吧'}</div>
+    <div class="mbox" style="left:30px;top:588px;width:480px;text-align:center;font-size:14px;font-weight:800;color:#a08572">這幅最高 ${best(G.lv)} 分　・　及格 ${PASS} 分</div>
+    <svg class="mbox" id="rStamp" style="left:370px;top:410px;opacity:0" width="130" height="130" viewBox="-65 -65 130 130"><g transform="rotate(-14)">
+      <circle r="52" fill="none" stroke="${pass ? '#c9605a' : '#6a7fb8'}" stroke-width="5"/><circle r="44" fill="none" stroke="${pass ? '#c9605a' : '#6a7fb8'}" stroke-width="2"/>
+      <text y="-4" text-anchor="middle" font-size="22" font-weight="900" fill="${pass ? '#c9605a' : '#6a7fb8'}">${pass ? '展出' : '被識破'}</text><text y="22" text-anchor="middle" font-size="22" font-weight="900" fill="${pass ? '#c9605a' : '#6a7fb8'}">${pass ? '成功' : '了'}</text></g></svg>
+    <div class="mbox" style="left:0;top:0">${G.newC.length ? `<div class="abs" style="left:0;width:540px;top:654px;text-align:center;font-size:14px;font-weight:900;color:#a08572">獲得新證書（點一下打開）</div>${certBtns}` : ''}${btns}</div>`);
+  document.querySelectorAll('[data-cert]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sfx.click(); showCert(+b.dataset.cert); }));
+  on('rNext', () => startLevel(G.lv + 1));
+  on('rAgain', () => startLevel(G.lv));
+  on('rHall', () => showGallery(G.lv));
+  // 分數跳動、星星、印章
+  const run = G.run, t0 = performance.now();
+  const num = () => { if (G.run !== run) return; const k = Math.min(1, (performance.now() - t0) / 1000); const n = $('#rNum'); if (!n) return; n.textContent = Math.round(s * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(num); else after(); };
+  requestAnimationFrame(num);
+  const after = () => {
+    for (let k = 0; k < st; k++) setTimeout(() => { if (G.run !== run || !$('#rStars')) return; $('#rStars').innerHTML = starsRow(k + 1, 34); sfx.star(k); }, k * 180);
+    setTimeout(() => {
+      if (G.run !== run || !$('#rStamp')) return;
+      const sp = $('#rStamp'); sp.style.opacity = 1; sp.animate([{ transform: 'scale(2.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260, easing: 'ease-in' });
+      sfx.stamp();
+      setTimeout(() => { pass ? sfx.cheer() : sfx.boo(); }, 200);
+      if (G.newC.length) setTimeout(() => { sfx.cert(); G.newC.forEach(k => toast(`獲得證書：${CERTS[k].t}`, CERTS[k].color)); }, 900);
+    }, st * 180 + 200);
+  };
+}
+
+/* ========== 證書 ========== */
+const CERTS = [
+  { t: '新手畫家', en: 'ROOKIE PAINTER', tier: '入門', need: '完成第 1 幅畫', color: '#d98c7a', light: '#fbe1d8', line: '第一次把名畫畫進美術館，特頒此證。' },
+  { t: '見習贗作師', en: 'APPRENTICE FORGER', tier: '銅級', need: '完成 10 幅畫', color: '#c0793e', light: '#f6dcc4', line: '十幅名畫掛上牆，動物們都看得好開心。' },
+  { t: '熟練贗作師', en: 'SKILLED FORGER', tier: '銀級', need: '完成 20 幅畫', color: '#7f8fa6', light: '#e1e7ef', line: '記得牢、畫得像，美術館越來越熱鬧。' },
+  { t: '大師級贗作師', en: 'MASTER FORGER', tier: '金級', need: '完成 30 幅畫', color: '#d4a017', light: '#fbe8a6', line: '一眼記住、一筆畫成，真跡都要嚇一跳。' },
+  { t: '以假亂真獎', en: 'PERFECT COPY', tier: '特別獎', need: '一幅畫得到 90 分以上', color: '#c9605a', light: '#f8d6d0', line: '像到動物們都以為是真跡，特頒此證。' },
+  { t: '差點被抓獎', en: 'ALMOST CAUGHT', tier: '特別獎', need: '被動物們識破一次', color: '#6a7fb8', light: '#dde4f4', line: '被識破也不放棄，下次一定畫得更像。' },
+  { t: '玫瑰金館長', en: 'MUSEUM DIRECTOR', tier: '最高榮譽', need: `完成全部 ${N} 幅畫`, color: '#b76e79', light: '#f6d4cf', line: `${N} 幅名畫全部展出，玫瑰金美術館正式開館！` },
+];
+function sealSVG(x, y, r, c) {
+  let pts = [];
+  for (let k = 0; k < 32; k++) { const rr = k % 2 ? r * .86 : r, a = k * Math.PI / 16; pts.push((x + Math.cos(a) * rr).toFixed(1) + ',' + (y + Math.sin(a) * rr).toFixed(1)); }
+  return `<polygon points="${pts.join(' ')}" fill="${c.color}"/><circle cx="${x}" cy="${y}" r="${r * .7}" fill="none" stroke="#fff" stroke-width="${Math.max(1, r * .06)}" opacity=".8"/><polygon points="${starPath(x, y, r * .45, r * .2)}" fill="#fff"/>`;
+}
+function showCertList() {
+  setScreen('certs'); setMusic('menu');
+  let cards = '';
+  CERTS.forEach((c, i) => {
+    const own = !!SAVE.c[i], y = 20 + i * 128;
+    cards += `<div class="abs" data-ci="${i}" style="left:40px;top:${y}px;width:460px;height:112px;border-radius:24px;background:${own ? '#fffaf3' : '#f4ebe1'};border:3px solid ${own ? c.color : '#ecd9c4'};box-shadow:0 7px 0 #2e161c;box-sizing:border-box;cursor:${own ? 'pointer' : 'default'}">
+      <svg class="abs" style="left:14px;top:10px" width="88" height="88" viewBox="0 0 88 88">${own ? sealSVG(44, 44, 38, c) : `<path d="M30 40 V30 Q30 16 44 16 Q58 16 58 30 V40" fill="none" stroke="#cdb8a4" stroke-width="7"/><rect x="22" y="38" width="44" height="34" rx="8" fill="#cdb8a4"/><circle cx="44" cy="54" r="5" fill="#f4ebe1"/>`}</svg>
+      <div class="abs" style="left:116px;top:16px;font-size:26px;font-weight:900;color:${own ? c.color : '#cdb8a4'}">${c.t}</div>
+      <div class="abs" style="left:116px;top:54px;font-size:15px;font-weight:800;color:${own ? '#6b4a3a' : '#a08572'}">${c.need}</div>
+      <div class="abs" style="left:116px;top:78px;font-size:13px;font-weight:700;color:#b49a86">${own ? '取得日期 ' + fmtD(SAVE.c[i]) : '尚未取得'}</div>
+      ${own ? `<div class="abs" style="right:16px;top:80px;font-size:13px;font-weight:800;color:${c.color}">點一下打開</div>` : ''}</div>`;
+  });
+  $('#certs').innerHTML = `<div class="bgfill wallM"></div>
+    <div class="abs" style="left:0;width:540px;top:34px;text-align:center;color:#fde8dc;font-size:32px;font-weight:900;letter-spacing:6px">贗作師證書</div>
+    <button class="ibtn" id="cBack" style="left:16px;top:28px">${backIcon}</button>
+    <div class="scroll" style="left:0;top:100px;width:540px;height:860px"><div style="position:relative;height:${20 + CERTS.length * 128 + 40}px">${cards}</div></div>`;
+  on('cBack', showHome);
+  document.querySelectorAll('[data-ci]').forEach(d => d.addEventListener('click', () => { const i = +d.dataset.ci; if (!SAVE.c[i]) return; unlockAudio(); sfx.click(); showCert(i); }));
+}
+function showCert(i) {
+  const c = CERTS[i];
+  const done = ART.filter((p, k) => cleared(k));
+  const mini = (done.length >= 3 ? done : ART).slice(-3);
+  const minis = mini.map((p, k) => { const [w, h] = fitBox(p, 70, 64); return frameSVG(p, 120 + k * 100 - w / 2 + 30, 388 + (64 - h) / 2, w, h, 6); }).join('');
+  let s = `<rect x="0" y="10" width="480" height="790" rx="24" fill="#d9b9a8"/><rect x="0" y="0" width="480" height="790" rx="24" fill="#fffaf3"/>
+    <rect x="16" y="16" width="448" height="758" rx="16" fill="none" stroke="${c.color}" stroke-width="3"/><rect x="25" y="25" width="430" height="740" rx="12" fill="none" stroke="${c.color}" stroke-width="1.2" opacity=".6"/>
+    ${[[40, 40], [440, 40], [40, 750], [440, 750]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c.color}" opacity=".7"/>`).join('')}
+    <path d="M200 54 L240 34 L280 54 Z" fill="${c.light}" stroke="${c.color}" stroke-width="2"/>${[210, 226, 242, 258].map(x => `<rect x="${x}" y="56" width="8" height="20" fill="${c.light}" stroke="${c.color}" stroke-width="1.5"/>`).join('')}<rect x="198" y="76" width="84" height="6" fill="${c.color}"/>
+    <text x="240" y="112" text-anchor="middle" font-size="15" font-weight="800" fill="#a08572" letter-spacing="6">玫瑰金美術館</text>
+    <text x="240" y="150" text-anchor="middle" font-size="27" font-weight="900" fill="#6b4a3a" letter-spacing="5">贗作師認證書</text>
+    <line x1="110" y1="168" x2="370" y2="168" stroke="${c.color}" stroke-width="2"/>
+    <text x="240" y="230" text-anchor="middle" font-size="${c.t.length > 5 ? 42 : 48}" font-weight="900" fill="${c.color}">${c.t}</text>
+    <text x="240" y="258" text-anchor="middle" font-size="12" font-weight="800" fill="${c.color}" letter-spacing="4">${c.tier}　${c.en}</text>
+    <g transform="translate(76,120)"><polygon points="-18,8 -28,52 -14,44 -6,58 4,14" fill="#e0846c"/><polygon points="18,8 28,52 14,44 6,58 -4,14" fill="#c9605a"/>${sealSVG(0, 0, 32, c)}</g>
+    <rect x="60" y="300" width="360" height="190" rx="14" fill="#f3dfd3"/><rect x="60" y="440" width="360" height="50" fill="#c9935a"/><rect x="60" y="300" width="360" height="190" rx="14" fill="none" stroke="#ecd9c4" stroke-width="3"/>
+    ${minis}
+    <path d="M330 486 L348 330 M380 486 L362 330 M355 486 L355 420" stroke="#9a6a42" stroke-width="5" stroke-linecap="round"/><rect x="318" y="334" width="74" height="56" fill="#fbf8f1" stroke="#e7d5bd" stroke-width="2"/><image href="${(mini[2] || ART[0]).url}" x="322" y="338" width="66" height="48" preserveAspectRatio="none"/><rect x="314" y="390" width="82" height="6" rx="3" fill="#9a6a42"/>
+    ${at(286, 470, .5, critter(Object.assign({}, MOUSE, { face: 'h' }), { feet: 1, still: 1 }) + brushP(30, -6, 40, '#5aa6e6'))}
+    ${at(424, 470, .5, critter(Object.assign({}, CAT, { face: 'h' }), { feet: 1, still: 1 }) + paletteP(-44, -8, -10))}
+    ${at(96, 480, .42, critter(friend({ sp: 'bunny', col: '#5aa6e6', hat: null, face: 'h' }), { feet: 1, still: 1 }))}
+    ${at(160, 480, .42, critter(friend({ sp: 'chick', col: '#7cc576', hat: 'beanie', face: 'h' }), { feet: 1, still: 1 }))}
+    ${sparkle(110, 330, 7, '#f6c94c', 0)}${sparkle(300, 316, 6, '#f6c94c', .5)}
+    <text x="240" y="538" text-anchor="middle" font-size="16" font-weight="700" fill="#a08572">茲證明</text>`;
+  const nm = SAVE.n;
+  s += `<g id="certName" style="cursor:pointer"><rect x="90" y="548" width="300" height="52" fill="transparent"/><text x="240" y="586" text-anchor="middle" font-size="${nm ? 32 : 20}" font-weight="900" fill="${nm ? '#6b4a3a' : '#cdb8a4'}">${nm ? nm.replace(/[<>&]/g, '') : '點這裡填上名字'}</text><line x1="100" y1="600" x2="380" y2="600" stroke="#6b4a3a" stroke-width="1.5"/></g>
+    <text x="240" y="640" text-anchor="middle" font-size="16" font-weight="800" fill="#6b4a3a">在玫瑰金美術館${c.need}，</text>
+    <text x="240" y="666" text-anchor="middle" font-size="16" font-weight="800" fill="#6b4a3a">${c.line}</text>
+    <text x="60" y="720" font-size="14" font-weight="700" fill="#a08572">頒發日期　${fmtD(SAVE.c[i])}</text>
+    <text x="60" y="744" font-size="14" font-weight="700" fill="#a08572">完成畫作　${nCleared()} / ${N} 幅</text>
+    <g transform="translate(384,712) rotate(-12)" opacity=".85"><circle r="44" fill="none" stroke="#d9534f" stroke-width="3.5"/><circle r="37" fill="none" stroke="#d9534f" stroke-width="1.5"/><text y="-2" text-anchor="middle" font-size="19" font-weight="900" fill="#d9534f">玫瑰金</text><text y="19" text-anchor="middle" font-size="13" font-weight="900" fill="#d9534f" letter-spacing="1">美術館</text></g>`;
+  openPop(`<svg class="mbox bpop" style="left:30px;top:48px" width="480" height="800" viewBox="0 0 480 800">${s}</svg>
+    <div class="mbox" style="left:0;top:0">${btn('ctClose', '關閉', 170, 866, 200, 58, '#fffaf3', '#ecd9c4', '#6b4a3a')}</div>`, closePop);
+  on('ctClose', closePop);
+  const cn = document.getElementById('certName');
+  if (cn) cn.addEventListener('click', e => { e.stopPropagation(); sfx.click(); askName(() => showCert(i)); });
+  sfx.cert();
+}
+
+/* ========== 填名字 ========== */
+const nameBox = $('#nameBox'), nameInput = $('#nameInput');
+let nameDone = null;
+function askName(done) { nameDone = done; nameInput.value = SAVE.n; nameBox.classList.add('show'); setTimeout(() => { try { nameInput.focus(); } catch (e) {} }, 60); }
+function closeName(ok) {
+  if (ok) { SAVE.n = nameInput.value.trim().slice(0, 10); persist(); }
+  nameInput.blur(); nameBox.classList.remove('show'); sfx.click();
+  if (ok && nameDone) nameDone();
+  nameDone = null;
+}
+$('#nameOk').addEventListener('click', () => closeName(true));
+$('#nameCancel').addEventListener('click', () => closeName(false));
+nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closeName(true); } });
+nameBox.addEventListener('pointerdown', e => { if (e.target === nameBox) closeName(false); });
+
+/* ========== 主迴圈：倒數計時 ========== */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (G.screen === 'play' && !G.paused && !document.hidden) {
+    if (G.phase === 'observe') {
+      G.t += dt;
+      const k = Math.min(1, G.t / G.dur), left = Math.ceil(G.dur - G.t);
+      const f = $('#dawnFill'); if (f) { f.setAttribute('width', (310 * k).toFixed(1)); }
+      const w = $('#obsWall'); if (w) w.style.backgroundColor = mixHex('#1d1a28', '#4a3448', k);
+      if (left !== G.lastSec) {
+        G.lastSec = left;
+        const sc = $('#obsSec'); if (sc) sc.textContent = left > 0 ? `天亮前要記住這幅畫　${left} 秒` : '';
+        if (left <= 3 && left > 0) sfx.tick();
+      }
+      if (G.t >= G.dur) endObserve();
+    } else if (G.phase === 'draw') {
+      G.t += dt;
+      const left = Math.ceil(G.dur - G.t);
+      if (left !== G.lastSec) { G.lastSec = left; updTimer(); if (left <= 5 && left > 0) sfx.tick(); }
+      if (G.t >= G.dur) { toast('時間到！', '#d9534f', 1200); submit(); }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ========== 防縮放、防下拉重整 ========== */
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+document.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) { e.preventDefault(); return; }
+  if (nameBox.contains(e.target) || (e.target.closest && e.target.closest('.scroll'))) return;
+  e.preventDefault();
+}, { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd < 350 && !nameBox.contains(e.target)) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0'].includes(e.key)) e.preventDefault(); });
+document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (actx) { try { actx.suspend(); } catch (e) {} }
+    if (mediaEl) mediaEl.pause();
+  } else {
+    if (actx) { try { actx.resume(); } catch (e) {} musicSync(); }
+  }
+});
+
+window.__museum = { G: () => G, SAVE: () => SAVE, ART, startLevel, showGallery, showCert, showCertList, showStory, submit, D };
+showHome();
+requestAnimationFrame(loop);
+// 示範版：沒有玩家畫作時，用原畫做出縮圖示範
+if (DEMO && ART.some((p, i) => !SAVE.d[i])) (async () => {
+  for (const p of ART) {
+    if (SAVE.d[p.i]) continue;
+    try { const im = await SCORE.loadImg(p.url); const c = SCORE.mk(p.w * 2, p.h * 2), x = c.getContext('2d'); x.fillStyle = '#fbf8f1'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); SAVE.d[p.i] = encodeDrawing(p, c); } catch (e) {}
+  }
+  persist();
+  if (G.screen === 'gallery') showGallery();
+})();
+})();
+</script>
+<script data-goatcounter="https://onepoint.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
