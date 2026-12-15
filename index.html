@@ -159,7 +159,7 @@
 <script>
 (() => {
 'use strict';
-const VERSION = '版本 2026.12.15 09:11';
+const VERSION = '版本 2026.12.15 10:15';
 const DEMO = false;
 
 /* ========== 名畫資料（簡化＋可愛化，全部是公有領域作品） ==========
@@ -1117,12 +1117,17 @@ function drawHead(g, s, c) {
   }
   const face = s.face || 'n';
   if (face === 'c') pair(k => {
-    const x = -ex * k;
-    el('path', { d: `M ${x - 3.2} ${ey + 1} Q ${x} ${ey - 2.6} ${x + 3.2} ${ey + 1}`, fill: 'none', stroke: INK, 'stroke-width': 1.7, 'stroke-linecap': 'round' }, g);
-    el('path', { d: `M ${x} ${ey + 3} Q ${x - 2.4} ${ey + 7} ${x} ${ey + 8.4} Q ${x + 2.4} ${ey + 7} ${x} ${ey + 3} Z`, fill: '#9fd3f5' }, g);
+    const x = -ex * k, tx = x - 4.4 * k;
+    el('circle', { cx: x, cy: ey, r: 2.6, fill: INK }, g);
+    el('path', { d: `M ${tx} ${ey + 1} Q ${tx - 2.4} ${ey + 5} ${tx} ${ey + 8.4} Q ${tx + 2.4} ${ey + 5} ${tx} ${ey + 1} Z`, fill: '#9fd3f5' }, g);
   });
   else if (face === 'h') pair(k => { const x = -ex * k; el('path', { d: `M ${x - 3} ${ey + 1} Q ${x} ${ey - 3} ${x + 3} ${ey + 1}`, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g); });
   else if (face === 's') pair(k => { const x = -ex * k; el('path', { d: `M ${x} ${ey - 4} L ${x + 1.2} ${ey - 1.2} L ${x + 4} ${ey} L ${x + 1.2} ${ey + 1.2} L ${x} ${ey + 4} L ${x - 1.2} ${ey + 1.2} L ${x - 4} ${ey} L ${x - 1.2} ${ey - 1.2} Z`, fill: '#f6c94c' }, g); });
+  else if (face === 'd') pair(k => {
+    const x = -ex * k;
+    el('path', { d: `M ${x - 3.6 * k} ${ey - 2.5} L ${x + 2.4 * k} ${ey - 8}`, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g);
+    el('circle', { cx: x, cy: ey, r: 2.6, fill: INK }, g);
+  });
   else pair(k => el('circle', { cx: -ex * k, cy: ey, r: 2.6, fill: INK }, g));
   pair(k => el('ellipse', { cx: -12.5 * k, cy: 5, rx: 3.8, ry: 2.4, fill: t === 'frog' ? '#f78f9f' : '#f7a9a0' }, g));
   const mouth = d => el('path', { d, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g);
@@ -1779,7 +1784,7 @@ function exhibit(data) {
   const p = G.p, s = G.score, pass = G.pass, tier = s >= 85 ? 4 : s >= 70 ? 3 : s >= 55 ? 2 : s >= PASS ? 1 : 0;
   const [w, h] = fitBox(p, 400, 320), x = 270 - w / 2, y = 100 + (320 - h) / 2;
   const run = G.run;
-  const vis = [0, 1, 2].map(k => friend({ sp: FRIEND_SP[(G.lv + k * 2) % 6], face: tier === 0 ? 'c' : tier >= 3 ? 'h' : 'n' }));
+  const vis = [0, 1, 2].map(k => friend({ sp: FRIEND_SP[(G.lv + k * 2) % 6], face: tier === 0 ? 'd' : tier >= 3 ? 'h' : 'n' }));
   const cm = COMMENTS[tier].slice().sort(() => Math.random() - .5);
   $('#play').innerHTML = `
     <div class="bgfill" style="background:#f3dfd3;background-image:radial-gradient(circle,#f7e8de 2.2px,transparent 2.8px);background-size:26px 26px"></div>
