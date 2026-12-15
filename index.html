@@ -159,7 +159,7 @@
 <script>
 (() => {
 'use strict';
-const VERSION = '版本 2026.12.15 08:49';
+const VERSION = '版本 2026.12.15 09:11';
 const DEMO = false;
 
 /* ========== 名畫資料（簡化＋可愛化，全部是公有領域作品） ==========
@@ -814,7 +814,9 @@ const SCORE = (() => {
       cols.forEach((c, k) => { const d = (c[0] - sm[i]) ** 2 + (c[1] - sm[i + 1]) ** 2 + (c[2] - sm[i + 2]) ** 2; if (d < bd) { bd = d; bi = k; } });
       cnt[bi]++; ar += sm[i]; ag += sm[i + 1]; ab += sm[i + 2]; n++;
     }
-    let pal = p.cols.map((c, k) => [c, cnt[k]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 13).map(x => x[0]);
+    // 不要只因為在縮小取樣時沒取到（面積太小、抗鋸齒）就整個排除，
+    // 畫作裡真的有用到的顏色一律先留著，只有顏色種類真的太多時才依面積砍到上限
+    let pal = p.cols.map((c, k) => [c, cnt[k]]).sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
     const lum = h => { const [r, g, b] = hex(h); return .3 * r + .59 * g + .11 * b; };
     if (!pal.some(c => lum(c) > 225)) pal.push('#ffffff');
     if (!pal.some(c => lum(c) < 60)) pal.push('#2b2730');
@@ -863,7 +865,8 @@ const N = ART.length;
 /* ========== 存檔（單一 key、帶版本欄位） ==========
    格式 v2：{v:2, s:[每幅畫最高分…], d:[每幅最高分那張畫的縮圖字串…], c:[7 張證書取得日期，0=未取得], n:證書名字, a:[音樂,音效], i:看過開場動畫, f:被識破次數}
    v1 沒有 d，讀到時補成空陣列。
-   縮圖字串＝調色盤（每個字元是這幅畫顏色表的編號）+ '.' + 每格 4 bit 的顏色編號（base64），橫畫 44x33、直畫 33x44、方畫 38x38 */
+   縮圖字串＝開頭記號 '*' + 2 碼寬高（B64 編碼，供以後調整尺寸用）+ 調色盤（每個字元是這幅畫顏色表的編號）+ '.' + 每格 4 bit 的顏色編號（base64）。
+   沒有 '*' 開頭的是改尺寸之前的舊存檔，固定用舊尺寸（橫畫 44x33、直畫 33x44、方畫 38x38）解碼，不可更動。*/
 const SAVE_KEY = DEMO ? 'rosegold-museum-demo' : 'rosegold-museum';
 function loadSave() {
   let s = null;
@@ -1174,6 +1177,9 @@ const starsRow = (n, sz) => [0, 1, 2, 3, 4].map(k => starSvg(k < n, sz)).join(''
 /* 玩家畫作縮圖（存進存檔） */
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const DG = { L: [48, 36], P: [36, 48], S: [42, 42] };
+// 舊存檔（改尺寸之前）沒有內嵌寬高，解碼時要用當時的舊尺寸，不能套用上面新的 DG，否則畫面會讀錯而變成亂碼雜訊
+const DG_LEGACY = { L: [44, 33], P: [33, 44], S: [38, 38] };
+const DIM_TAG = '*'; // 新存檔開頭記號，後面接 2 碼寬高，以後再調整縮圖尺寸也不會讀壞舊存檔
 const uCols = p => p.cols.concat(['#ffffff', '#2b2730', '#fbf8f1']);
 function encodeDrawing(p, src) {
   const [w, h] = DG[p.o], d = SCORE.down(src, w, h), U = uCols(p).map(hex2rgb);
@@ -1183,17 +1189,20 @@ function encodeDrawing(p, src) {
   const keep = all.filter(k => cnt[k]).sort((a, b) => cnt[b] - cnt[a]).slice(0, 16);
   const px = idx.map(k => { let j = keep.indexOf(k); if (j < 0) { const q = U[k]; j = near(q[0], q[1], q[2], keep); } return j; });
   let bin = ''; for (let i = 0; i < px.length; i += 2) bin += String.fromCharCode(px[i] << 4 | (px[i + 1] || 0));
-  return keep.map(k => B64[k]).join('') + '.' + btoa(bin).replace(/=+$/, '');
+  return DIM_TAG + B64[w] + B64[h] + keep.map(k => B64[k]).join('') + '.' + btoa(bin).replace(/=+$/, '');
 }
 const drawCache = {};
 function drawingURL(i) {
   const str = SAVE.d[i]; if (!str) return '';
   if (drawCache[i] && drawCache[i][0] === str) return drawCache[i][1];
-  const p = ART[i], [w, h] = DG[p.o], U = uCols(p);
-  const [pc, b] = str.split('.');
+  const p = ART[i], U = uCols(p);
+  let body = str, w, h;
+  if (str[0] === DIM_TAG) { w = B64.indexOf(str[1]); h = B64.indexOf(str[2]); body = str.slice(3); }
+  else { [w, h] = DG_LEGACY[p.o]; }
+  const [pc, b] = body.split('.');
   const pal = [...(pc || '')].map(ch => hex2rgb(U[B64.indexOf(ch)] || '#fbf8f1'));
   let bin; try { bin = atob(b || ''); } catch (e) { return ''; }
-  if (!pal.length) return '';
+  if (!pal.length || !w || !h) return '';
   const c = SCORE.mk(w, h), x = c.getContext('2d'), im = x.createImageData(w, h);
   for (let k = 0; k < w * h; k++) { const v = bin.charCodeAt(k >> 1) || 0, j = k & 1 ? v & 15 : v >> 4, col = pal[j] || pal[0]; im.data[k * 4] = col[0]; im.data[k * 4 + 1] = col[1]; im.data[k * 4 + 2] = col[2]; im.data[k * 4 + 3] = 255; }
   x.putImageData(im, 0, 0);
