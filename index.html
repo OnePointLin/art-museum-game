@@ -159,7 +159,7 @@
 <script>
 (() => {
 'use strict';
-const VERSION = '版本 2026.12.14 16:52';
+const VERSION = '版本 2026.12.15 08:49';
 const DEMO = false;
 
 /* ========== 名畫資料（簡化＋可愛化，全部是公有領域作品） ==========
@@ -1173,7 +1173,7 @@ const starSvg = (on, sz = 22) => `<svg width="${sz}" height="${sz}" viewBox="0 0
 const starsRow = (n, sz) => [0, 1, 2, 3, 4].map(k => starSvg(k < n, sz)).join('');
 /* 玩家畫作縮圖（存進存檔） */
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-const DG = { L: [44, 33], P: [33, 44], S: [38, 38] };
+const DG = { L: [48, 36], P: [36, 48], S: [42, 42] };
 const uCols = p => p.cols.concat(['#ffffff', '#2b2730', '#fbf8f1']);
 function encodeDrawing(p, src) {
   const [w, h] = DG[p.o], d = SCORE.down(src, w, h), U = uCols(p).map(hex2rgb);
